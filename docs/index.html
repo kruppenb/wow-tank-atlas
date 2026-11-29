@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172a39">
+  <meta name="description" content="Alliance leveling dungeon maps, tank pulls, skips and quick boss calls for World of Warcraft Forever.">
+  <title>Tank Atlas · WoW Forever</title>
+  <link rel="icon" href="assets/atlas-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="hall-rooms.css">
+  <script defer src="atlas-early.js"></script>
+  <script defer src="atlas-mid.js"></script>
+  <script defer src="atlas-classic.js"></script>
+  <script defer src="atlas-late.js"></script>
+  <script defer src="atlas-maps.js"></script>
+  <script defer src="assets/hall-mobs.js"></script>
+  <script defer src="hall-plans.js"></script>
+  <script defer src="atlas-floor-art.js"></script>
+  <script defer src="assets/recorded-npcs.js"></script>
+  <script defer src="rooms-forever.js"></script>
+  <script defer src="rooms-classic.js"></script>
+  <script defer src="room-diagrams.js"></script>
+  <script defer src="hall-rooms.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#manual">Skip to dungeon sheet</a>
+  <header class="mast">
+    <div class="brand"><img src="assets/atlas-mark.svg" alt="" width="36" height="40"><span>Tank Atlas</span></div>
+    <div class="edition">World of Warcraft <b>Forever</b></div>
+    <button type="button" class="print-sheet" id="print-sheet"><span data-icon="printer"></span><span>Print sheet</span></button>
+  </header>
+  <div class="shell">
+    <aside class="index" id="index" aria-label="Dungeon index">
+      <div class="index-head"><h2>Dungeon index</h2><button type="button" id="close-index" class="icon-button" aria-label="Close dungeon index"><span data-icon="close"></span></button></div>
+      <div class="index-sub">Alliance leveling route</div>
+      <nav id="dungeons" aria-label="Choose a dungeon"></nav>
+      <button type="button" id="print-all" class="print-all"><span data-icon="book"></span>Print all 17 sheets</button>
+    </aside>
+    <button class="backdrop" type="button" aria-label="Close dungeon index" tabindex="-1"></button>
+    <main id="manual" tabindex="-1">
+      <button type="button" id="open-index" aria-controls="index" aria-expanded="false"><span data-icon="book"></span>Dungeon index<span data-icon="down"></span></button>
+      <div id="sheet"></div>
+      <noscript>Enable JavaScript to select a dungeon and display its route.</noscript>
+    </main>
+  </div>
+  <dialog id="map-dialog" aria-labelledby="map-dialog-title">
+    <header class="dialog-head"><div><p>Dungeon map</p><h2 id="map-dialog-title"></h2></div><button type="button" id="close-map" class="icon-button" aria-label="Close dungeon map"><span data-icon="close"></span></button></header>
+    <div id="full-map"></div>
+  </dialog>
+  <div id="print-book"></div>
+</body>
+</html>
