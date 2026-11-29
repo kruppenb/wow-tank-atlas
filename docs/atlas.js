@@ -46,22 +46,28 @@
   }
 
   function mapSvg(floor, mode = 'detail') {
-    const points = [...floor.paths.flatMap(path => path.points), ...floor.pins.map(p => [p.x,p.y])];
+    const points = [...floor.paths.flatMap(path => path.points), ...floor.pins.map(p => [p.x,p.y]),
+      ...(floor.art ? floor.art.extent : (floor.rooms??[]).flatMap(r=>r.points)), ...(floor.highlight??[])];
     if (!points.length) return '';
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
     const minX = Math.min(...xs), minY = Math.min(...ys);
     const dx = Math.max(.01, Math.max(...xs) - minX), dy = Math.max(.01, Math.max(...ys) - minY);
-    const w = mode === 'detail' ? 560 : 235, h = mode === 'detail' ? 330 : 160;
-    const pad = mode === 'detail' ? 22 : 12;
+    const w = mode === 'print' ? 235 : 600, h = mode === 'print' ? 160 : 385;
+    const pad = mode === 'print' ? 12 : 15;
     const scale = Math.min((w-pad*2)/dx, (h-pad*2)/dy);
     const x = n => Number(((w-dx*scale)/2 + (n-minX)*scale).toFixed(2));
     const y = n => Number(((h-dy*scale)/2 + (n-minY)*scale).toFixed(2));
-    const rooms = (floor.rooms ?? []).map(room => '<polygon class="room" points="'+room.points.map(([a,b])=>x(a)+','+y(b)).join(' ')+'"><title>'+escape(room.name)+'</title></polygon>').join('');
+    const rooms = floor.art?'':(floor.rooms ?? []).map(room => '<polygon class="room" points="'+room.points.map(([a,b])=>x(a)+','+y(b)).join(' ')+'"><title>'+escape(room.name)+'</title></polygon>').join('');
+    let image='';
+    if (floor.art) {
+      const [left,top,width,height]=floor.art.bounds;
+      image='<image href="'+escape(floor.art.src)+'" x="'+x(left)+'" y="'+y(top)+'" width="'+width*scale+'" height="'+height*scale+'" preserveAspectRatio="none"/>';
+    }
     const lines = floor.paths.map(p => {
       const coords = p.points.map(([a,b]) => x(a)+','+y(b)).join(' ');
       return '<polyline class="map-halo" points="'+coords+'"/><polyline class="'+(p.kind==='side'?'map-branch':'map-trunk')+'" points="'+coords+'"/>';
     }).join('');
-    const radius = mode === 'mini' ? 6.6 : 10;
+    const radius = mode === 'print' ? 8 : 9;
     const taken = [];
     const pins = floor.pins.map((pin, i) => {
       if (mode==='print' && pin.kind==='transition') return '';
@@ -77,24 +83,48 @@
       const leader = Math.hypot(lx-px,ly-py)>2 ? '<path d="M'+px+' '+py+'L'+lx+' '+ly+'" stroke="#687c66" fill="none"/>' : '';
       return leader+'<g class="pin" data-kind="'+escape(pin.kind)+'" data-marked="'+(mode==='detail' && i===markedPin)+'"><title>'+escape(pin.name)+'</title><circle cx="'+lx+'" cy="'+ly+'" r="'+radius+'"/><text x="'+lx+'" y="'+(ly+.4)+'" style="font-size:'+radius*1.28+'px">'+letter(i)+'</text></g>';
     }).join('');
-    return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+escape(floor.name)+' route sketch">'+rooms+lines+pins+'</svg>';
+    let highlight='';
+    if (floor.highlight?.length) {
+      const pts=floor.highlight.map(([a,b])=>x(a)+','+y(b)).join(' ');
+      const [a,b]=floor.highlight[0];
+      highlight='<polyline class="current-room-halo" points="'+pts+'"/><polyline class="current-room-path" points="'+pts+'"/><circle class="current-room-start" cx="'+x(a)+'" cy="'+y(b)+'" r="5"/>';
+    }
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+escape(floor.name)+' '+(floor.art?'full floor map':'route sketch')+'">'+image+rooms+lines+pins+highlight+'</svg>';
+  }
+  function fullFloorMap(sheet,index,room,mode='overview') {
+    const floor=atlasMaps[sheet.level][index];
+    if (sheet.level===16) {
+      const entrance=hallPlans[0].walk[0];
+      const pins=floor.pins.map(p=>{
+        const mob=hallMobs.find(m=>m.name===p.name);
+        return {...p,x:mob?.x??entrance[0],y:mob?.y??entrance[1]};
+      });
+      // The Hall room maps use east/south world units. The visible extent excludes transparent tile margins.
+      const art={src:'assets/hall-floor.webp',bounds:[-485.33,-476.58,949.36,632.91],extent:[[-250,-477],[269,114]]};
+      const paths=hallPlans.flatMap(r=>[{points:r.walk,kind:r.detour?'side':'main'},...(r.branch?[{points:r.branch,kind:'side'}]:[])]);
+      return mapSvg({...floor,art,paths,pins,highlight:room?.walk},mode);
+    }
+    const art=atlasFloorArt[sheet.level][index];
+    const [left,top,w,h]=art.bounds;
+    const highlight=room?atlasRoomMap.pathThrough(floor,room):null;
+    return mapSvg({...floor,art:{...art,extent:[[left,top],[left+w,top+h]]},highlight},mode);
   }
   function letter(i) { return String.fromCharCode(65+i); }
   function floorChooser(floors, id) {
-    if (floors.length===1) return '<div class="floor-label"><span>Single floor</span><span>Route sketch</span></div>';
+    if (floors.length===1) return '';
     return '<div class="floor-label"><label for="'+id+'">Map floor</label><select id="'+id+'" data-floor>'+floors.map((f,i)=>'<option value="'+i+'"'+(i===floorIndex?' selected':'')+'>'+escape(f.name)+'</option>').join('')+'</select></div>';
   }
   function mapPreview(sheet) {
     const floors = atlasMaps[sheet.level], floor = floors[floorIndex];
-    const marks = floor.pins.map((pin,i)=>'<span><b data-kind="'+escape(pin.kind)+'">'+letter(i)+'</b>'+escape(pin.name)+'</span>');
+    const marks = floor.pins.map((pin,i)=>'<span><b>'+letter(i)+'</b>'+escape(pin.name)+'</span>');
     return '<div class="map-head"><h2>'+icon('map')+'Dungeon map</h2><button type="button" class="map-open" data-open-map>'+icon('expand')+'Enlarge</button></div>'+
-      '<button type="button" class="chart mini-chart" data-open-map aria-label="Enlarge '+escape(floor.name)+' map and show all landmarks">'+mapSvg(floor,'mini')+
-      '<span class="mini-key">'+marks.slice(0,5).join('')+(marks.length>5?'<small>+'+(marks.length-5)+' more landmarks</small>':'')+'</span></button>'+floorChooser(floors,'sheet-floor');
+      floorChooser(floors,'sheet-floor')+'<button type="button" class="chart overview-chart terrain-chart" data-open-map aria-label="Enlarge '+escape(floor.name)+' map">'+fullFloorMap(sheet,floorIndex)+'</button>'+
+      '<div class="floor-key">'+marks.join('')+'</div>';
   }
   function renderFullMap() {
     const floors = atlasMaps[current.level], floor = floors[floorIndex];
     $('#map-dialog-title').textContent = current.name;
-    $('#full-map').innerHTML = floorChooser(floors,'dialog-floor')+'<div class="chart detail-chart">'+mapSvg(floor)+'</div><ul class="map-key">'+floor.pins.map((p,i)=>
+    $('#full-map').innerHTML = floorChooser(floors,'dialog-floor')+'<div class="chart detail-chart terrain-chart">'+fullFloorMap(current,floorIndex,null,'detail')+'</div><ul class="map-key">'+floor.pins.map((p,i)=>
       '<li><button type="button" data-pin="'+i+'" aria-pressed="'+(i===markedPin)+'"><span class="key-letter">'+letter(i)+'</span>'+escape(p.name)+'</button></li>').join('')+
       '</ul><p class="map-caption">Letters mark landmarks. Dashed lines show side paths. Follow the numbered pull notes for this run’s order and skips. Positions are approximate.</p>';
   }
@@ -137,7 +167,8 @@
     const header = '<header class="hero'+(roomId?' run-hero':'')+'">'+(printing?'':'<img class="hero-art'+(journalArt.has(sheet.level)?' journal-art':'')+'" src="assets/level-'+sheet.level+'.webp" alt="">')+
       '<div class="hero-copy"><div class="scene-meta"><span>'+icon('shield')+'Target level '+sheet.level+'</span><span>'+icon('pin')+escape(sheet.zone)+'</span>'+
       (sheet.optional?'<span>Optional</span>':'')+'</div><h1>'+escape(sheet.name)+'</h1>'+(roomId?'':'<p class="objective">'+escape(sheet.objective)+'</p>')+'</div></header>';
-    const route = '<section '+(printing?'':'id="pulls"')+'><div class="sect-title">'+icon('route')+'<h2>Pull route</h2><span class="count">'+sheet.stops.length+' stages</span></div><ol class="stages">'+sheet.stops.map((s,i)=>
+    const route = '<section '+(printing?'':'id="pulls"')+'><div class="sect-title">'+icon('route')+'<h2>Pull route</h2><span class="count">'+sheet.stops.length+' stages</span></div>'+
+      (printing?'':'<p class="route-objective">'+escape(sheet.objective)+'</p>')+'<ol class="stages">'+sheet.stops.map((s,i)=>
       '<li class="stage"><span class="stage-number" aria-hidden="true">'+(i+1)+'</span><h3>'+escape(s.place)+roomLink(sheet,s.rooms,s.place,printing)+'</h3><p>'+escape(s.pull)+'</p>'+
       '<p class="stage-note"><strong class="action-label">'+s.noteLabel+'</strong>'+escape(s.skip)+'</p></li>').join('')+'</ol></section>';
     const bosses = '<section class="boss-panel" '+(printing?'':'id="bosses"')+'><div class="sect-title">'+icon('boss')+'<h2>Boss cues</h2></div><ul class="boss-list">'+sheet.bosses.map(b=>bossRow(sheet,b,printing)).join('')+'</ul></section>';
@@ -151,13 +182,24 @@
     const pager = '<nav class="pager" aria-label="Other dungeons">'+(index>0?'<a href="#'+sheets[index-1].slug+'">'+icon('prev')+escape(sheets[index-1].name)+'</a>':'')+
       (index<sheets.length-1?'<a class="next" href="#'+sheets[index+1].slug+'">'+escape(sheets[index+1].name)+icon('next')+'</a>':'')+'</nav>';
     const views = hasRooms && !printing ? guideNavigation(sheet,roomId) : '';
-    if (roomId) return header+views+'<div class="sheet-body run-body">'+roomGuide.render(sheet,roomId)+sources+'</div>';
+    if (roomId) return '<div class="sheet-body run-body">'+roomGuide.render(sheet,roomId,fullFloorMap)+sources+'</div>';
     return (printing?'<div class="print-kicker">Tank Atlas &nbsp; / &nbsp; WoW Forever &nbsp; / &nbsp; Alliance leveling route</div>':'')+header+views+(printing?'':nav)+
-      '<div class="sheet-body"><div class="page-grid">'+route+'<div class="reference-col">'+(printing?'':'<section class="map-panel" id="map">'+mapPreview(sheet)+'</section>')+
-      bosses+'</div></div>'+(printing?printMaps(sheet)+'<p class="print-foot">'+escape(sheet.basis)+'</p>':sources+pager)+'</div>';
+      '<div class="sheet-body"><div class="page-grid">'+(printing?'':'<section class="map-panel" id="map">'+mapPreview(sheet)+'</section>')+
+      route+bosses+'</div>'+(printing?printMaps(sheet)+'<p class="print-foot">'+escape(sheet.basis)+'</p>':sources+pager)+'</div>';
   }
+  // Fit the full drawing at the landing position. Scrolling down a guide should never resize a map.
+  function fitMap() {
+    const chart=activeRoom?$('.room-chart:not([hidden])'):$('.overview-chart');
+    if (!chart || chart.classList.contains('zoomed')) return;
+    const available=document.documentElement.clientHeight-(chart.getBoundingClientRect().top+window.scrollY)-8;
+    $('#sheet').style.setProperty('--available-map-height',Math.max(90,Math.floor(available))+'px');
+  }
+  const layoutChanges=new ResizeObserver(fitMap);
   $('#dungeons').innerHTML = sheets.map(s=>'<a class="dungeon-link" href="#'+s.slug+'"><span class="nav-level">'+s.level+'</span><span class="nav-name">'+escape(s.name)+(s.optional?'<small>Optional</small>':'')+'</span></a>').join('');
   function selectSheet() {
+    const previousRoom=activeRoom;
+    const wasPinned=previousRoom && $('.room-controls').getBoundingClientRect().top<=1;
+    const turnLink=document.activeElement.closest('.page-turns a,.advance-room');
     const [slug,room] = location.hash.slice(1).split('/');
     current = bySlug.get(slug) ?? sheets[0];
     activeRoom = slug===current.slug && current.stops.some(stop=>stop.rooms?.includes(room)) ? room : null;
@@ -165,6 +207,8 @@
     floorIndex = 0;
     markedPin = -1;
     const focusRoom = $('#sheet').contains(document.activeElement);
+    document.body.classList.toggle('in-run',Boolean(activeRoom));
+    layoutChanges.disconnect();
     $('#sheet').innerHTML = renderSheet(current,false,activeRoom);
     if (activeRoom) roomGuide.bind($('#sheet .run-view'),current);
     if (activeRoom) loadPrintMaps(current);
@@ -175,9 +219,16 @@
     document.title = (activeRoom?$('#sheet .board-head h2').textContent+' · ':'')+current.name+' · Tank Atlas';
     if (dialog.open) dialog.close();
     closeIndex();
-    window.scrollTo(0,0);
-    if (focusRoom && activeRoom) $('#choose-room').focus({preventScroll:true});
+    if (activeRoom && wasPinned) $('.run-view').scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
+    if (focusRoom && activeRoom) {
+      const nextFocus=turnLink?$('.page-turns [rel="'+turnLink.rel+'"]')??$('.page-turns a:last-child'):$('#choose-room');
+      nextFocus.focus({preventScroll:true});
+    }
     else if (focusRoom || $('#dungeons').contains(document.activeElement)) $('#manual').focus({preventScroll:true});
+    const aboveMap=activeRoom?['.room-controls','.run-goal','.board-head','.chart-tools']:['.hero','.guide-bar','.nav-jumps','#map .map-head'];
+    for (const selector of aboveMap) layoutChanges.observe($(selector));
+    fitMap();
   }
   function loadPrintMaps(sheet) {
     const urls=sheet.level===16?['assets/hall-floor.webp']:atlasFloorArt[sheet.level].map(f=>f.src).filter(Boolean);
@@ -256,6 +307,7 @@
     floorIndex = Number(e.target.value);
     markedPin = -1;
     $('#map').innerHTML = mapPreview(current);
+    fitMap();
     if (dialog.open) { renderFullMap(); $('#dialog-floor').focus(); }
     else $('#sheet-floor').focus({preventScroll:true});
   });
@@ -267,5 +319,6 @@
   dialog.addEventListener('close',()=>{if(document.activeElement===document.body) $('#map .map-open')?.focus({preventScroll:true});});
   dialog.addEventListener('click',e=>{if(e.target===dialog) dialog.close();});
   window.addEventListener('hashchange',selectSheet);
+  window.addEventListener('resize',fitMap);
   selectSheet();
 })();

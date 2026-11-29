@@ -18,9 +18,11 @@ This repository publishes `main` → `/docs`. Changes pushed to that folder upda
 
 ## Use during a run
 
-Pick a dungeon by target level. On its **Quick sheet**, select a stage’s room range to start that stretch, or a boss’s room number to jump straight to its fight. **Enlarge** opens the dungeon overview and its lettered landmarks. Multi-floor dungeons have a floor selector.
+Pick a dungeon by target level. Its **Quick sheet** opens with a full floor map and lettered landmarks. Multi-floor dungeons have a floor selector. Select a stage’s room range to start that stretch, or a boss’s room number to jump straight to its fight.
 
-**Room walkthrough** puts the diagram, tank calls and brief boss cue together. Select a call to highlight its location. **Next room** follows the main route. Optional rooms are available through the room selector and the detour links. Switching to **Quick sheet** and back resumes your place in that dungeon.
+**Next room** advances to the next movement instruction or boss cue with the map fitted to the screen. Choose **Room map** for individual pulls or **Full floor** to follow that room’s highlighted path across the dungeon floor. Select a tank call to highlight it. The room selector and detour links include optional wings. **Quick sheet** returns to the overview.
+
+**Dark mode** starts with your device preference. The header toggle saves your choice for later visits in the same browser.
 
 **Print sheet** gives the current dungeon overview. **Print with maps** adds a page for each room, including optional wings. **Print all 17 sheets** prints one overview per dungeon.
 

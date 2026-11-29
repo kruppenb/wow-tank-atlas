@@ -7,6 +7,7 @@
   const roomNumber = (sheet,id) => sheet.rooms.findIndex(room=>room.id===id) + 1;
   const href = (sheet,id) => '#'+sheet.slug+'/'+id;
   let stageExpanded;
+  let showFloor=false;
 
   function viewport(room) {
     const [left,top,width,height] = room.bounds;
@@ -155,18 +156,21 @@
     if(room.branch)items.push(['walk','┄','Quest detour']);
     return items.map(([kind,mark,text])=>'<span><i aria-hidden="true" class="'+kind+'-symbol">'+mark+'</i>'+text+'</span>').join('');
   }
-  function spread(sheet,room,i,print=false) {
+  function spread(sheet,room,i,print=false,fullFloorMap,context) {
     const hall=sheet.level===16;
     const view=hall?null:atlasRoomMap(sheet,room,print,{viewport,coord,line,travelArrows,bestBadge,escape});
     const groups=hall?groupData(room):view.groups;
     const hint=hall?(groups.some(g=>g.members.length)?'Select a mob to identify it, or a pull heading to highlight its group.':'No hostile spawns recorded inside the burial wing.'):view.hint;
     return '<div class="room-spread"><section class="battleboard"><div class="board-head"><span>Room '+number(i+1)+' / '+sheet.rooms.length+'</span><h2>'+escape(room.name)+'</h2>'+
-      (print?'':'<button class="chart-zoom" type="button" aria-pressed="false">Zoom map</button>')+'</div>'+
-      (hall?'':'<div class="chart-floor">'+escape(atlasMaps[sheet.level][room.floor].name)+(room.schematic?' · Approximate walking line':'')+'</div>')+
-      '<div class="room-chart">'+(hall?diagram(room,groups,print):view.svg)+'</div><div class="legend">'+(hall?legend(room,groups):view.legend)+'</div>'+
+      '</div>'+
+      (!hall && (print || atlasMaps[sheet.level].length>1 || room.schematic)?'<div class="chart-floor">'+escape(atlasMaps[sheet.level][room.floor].name)+(room.schematic?' · Approximate walking line':'')+'</div>':'')+
+      (print?'':'<div class="chart-tools"><div role="group" aria-label="Map view"><button data-view="room" aria-pressed="'+!showFloor+'">Room map</button><button data-view="floor" aria-pressed="'+showFloor+'">Full floor</button></div><button class="chart-zoom" type="button" aria-pressed="false">Zoom map</button></div>')+
+      '<div class="room-chart"'+(!print && showFloor?' hidden':'')+'>'+(hall?diagram(room,groups,print):view.svg)+'</div><div class="legend room-legend"'+(!print && showFloor?' hidden':'')+'>'+(hall?legend(room,groups):view.legend)+'</div>'+
+      (print?'':'<div class="room-chart floor-chart terrain-chart"'+(showFloor?'':' hidden')+'>'+fullFloorMap(sheet,room.floor??0,room)+'</div><div class="legend floor-legend"'+(showFloor?'':' hidden')+'><span><i class="walk-symbol">━</i>This room’s path</span><span>○ Start</span></div>')+
       (print?'':'<p class="inspection" role="status" data-hint="'+escape(hint)+'">'+escape(hint)+'</p>')+
-      '</section><section class="room-orders"><div class="order-head"><h3>'+(room.detour?(hall?'Skip this wing':'Optional detour'):'Tank calls')+'</h3></div><p class="room-goal">'+escape(room.goal)+'</p>'+
-      '<ol class="orders">'+groups.map((g,n)=>orderRow(g,n,print)).join('')+'</ol></section></div>';
+      '</section><section class="room-orders"><div class="order-head"><h3>'+(room.detour?(hall?'Skip this wing':'Optional detour'):'Tank calls')+'</h3></div>'+
+      (print||context.here?'<p class="room-goal">'+escape(room.goal)+'</p>':'')+
+      '<ol class="orders">'+groups.map((g,n)=>orderRow(g,n,print)).join('')+'</ol>'+(print?'':'<div class="run-context">'+context.stage+(context.here?'':context.cue)+'</div>')+'</section></div>';
   }
   function stageContext(sheet,room,printing) {
     const stageIndex=sheet.stops.findIndex(stop=>stop.rooms.includes(room.id));
@@ -185,9 +189,10 @@
       return '<div><strong>'+name+'</strong>'+extra+'<p>'+escape(b.cue)+'</p></div>';
     }).join('')+'</div>':'';
     if(printing) return '<div class="paper-context"><strong>'+label+' · '+escape(stop.place)+'</strong>'+cue+'</div>';
-    const open=stageExpanded??matchMedia('(min-width:1000px)').matches;
-    return '<div class="run-context"><details class="stage-brief"'+(open?' open':'')+'><summary><span>'+label+'</span><strong>'+escape(stop.place)+'</strong></summary>'+
-      '<p>'+escape(stop.pull)+'</p><p><b>'+(stop.noteLabel||'Skip')+'</b> '+escape(stop.skip)+'</p></details>'+cue+'</div>';
+    const open=stageExpanded??false;
+    const stage='<details class="stage-brief"'+(open?' open':'')+'><summary><span>'+label+'</span><strong>'+escape(stop.place)+'</strong></summary>'+
+      '<p>'+escape(stop.pull)+'</p><p><b>'+(stop.noteLabel||'Skip')+'</b> '+escape(stop.skip)+'</p></details>';
+    return {stage,cue,here:localBosses.length>0};
   }
 
   function roomControls(sheet,index,next) {
@@ -202,7 +207,7 @@
     const prev=sameDetour(rooms[index],rooms[index-1])?rooms[index-1]:rooms.slice(0,index).reverse().find(r=>!r.detour);
     const previous=prev?'<a rel="prev" href="'+href(sheet,prev.id)+'">Previous room</a>':'';
     const nextLink=next?'<a rel="next" href="'+href(sheet,next.id)+'">Next room</a>':'<a data-finish-run href="#'+sheet.slug+'">Finish run</a>';
-    return '<div class="room-controls"><label class="room-picker">Room<select id="choose-room">'+options+'</select></label>'+
+    return '<div class="room-controls"><div class="room-where"><h1>'+escape(sheet.name)+'</h1><a href="#'+sheet.slug+'">Quick sheet</a></div><label class="room-picker"><span class="sr-only">Room</span><select id="choose-room">'+options+'</select></label>'+
       '<nav class="page-turns" aria-label="Room navigation">'+previous+nextLink+'</nav></div>';
   }
 
@@ -210,7 +215,7 @@
     return room.detour && other?.detour && typeof room.branch==='string' && room.branch===other.branch;
   }
 
-  function render(sheet,id) {
+  function render(sheet,id,fullFloorMap) {
     const rooms=sheet.rooms, index=roomNumber(sheet,id)-1, room=rooms[index];
     const main=rooms.slice(index+1).find(r=>!r.detour);
     const next=sameDetour(room,rooms[index+1])?rooms[index+1]:main;
@@ -219,8 +224,10 @@
       (next!==main && main?'<a href="'+href(sheet,main.id)+'">Rejoin main route · '+escape(main.name)+'</a>':'');
     const watch=sheet.level===16?'<a href="https://www.youtube.com/watch?v=mcU5pPt5ex8&amp;t='+room.time+'s" target="_blank" rel="noopener noreferrer">Watch this section of the run</a>':'';
     const advance=next?'<a class="advance-room" rel="next" href="'+href(sheet,next.id)+'">Next · '+escape(next.name)+' →</a>':'<a class="advance-room" data-finish-run href="#'+sheet.slug+'">Finish run →</a>';
-    return '<section class="room-book run-view" aria-label="Room walkthrough">'+roomControls(sheet,index,next)+stageContext(sheet,room,false)+
-      spread(sheet,room,index)+'<div class="room-foot">'+links+watch+advance+'</div></section>';
+    const context=stageContext(sheet,room,false);
+    const lead=context.here?'<div class="run-goal boss-lead">'+context.cue+'</div>':'<p class="room-goal run-goal">'+escape(room.goal)+'</p>';
+    return '<section class="room-book run-view" aria-label="Room walkthrough">'+roomControls(sheet,index,next)+lead+
+      spread(sheet,room,index,false,fullFloorMap,context)+'<div class="room-foot">'+links+watch+'<button type="button" class="run-print" data-print-run>Print with maps</button>'+advance+'</div></section>';
   }
 
   function highlight(content,group,caption) {
@@ -231,9 +238,11 @@
     status.textContent=caption||status.dataset.hint;
   }
   function inspect(content,e) {
+    const view=e.target.closest('[data-view]');
+    if(view){setView(content,view.dataset.view==='floor');return;}
     const zoom=e.target.closest('.chart-zoom');
     if(zoom){
-      const chart=content.querySelector('.room-chart');
+      const chart=content.querySelector('.room-chart:not([hidden])');
       const enlarge=zoom.getAttribute('aria-pressed')==='false';
       chart.style.height=enlarge?chart.clientHeight+'px':'';
       chart.classList.toggle('zoomed',enlarge);
@@ -252,12 +261,31 @@
     }
     const btn=e.target.closest('[data-select]');
     if(btn){
+      if(showFloor)setView(content,false);
       const group=Number(btn.dataset.select);
       if(btn.getAttribute('aria-pressed')==='true')highlight(content,null);
       else highlight(content,group,btn.textContent+' · highlighted on the map.');
     }
   }
+  function setView(content,floor) {
+    showFloor=floor;
+    for(const chart of content.querySelectorAll('.room-chart')) {
+      chart.classList.remove('zoomed');
+      chart.style.height='';
+      chart.scrollTop=chart.scrollLeft=0;
+      chart.hidden=chart.classList.contains('floor-chart')!==floor;
+    }
+    for(const button of content.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String((button.dataset.view==='floor')===floor));
+    content.querySelector('.room-legend').hidden=floor;
+    content.querySelector('.floor-legend').hidden=!floor;
+    const zoom=content.querySelector('.chart-zoom');
+    zoom.setAttribute('aria-pressed','false');
+    zoom.textContent='Zoom map';
+    highlight(content,null);
+    content.querySelector('.inspection').hidden=floor;
+  }
   function bind(content,sheet) {
+    content.querySelector('.inspection').hidden=showFloor;
     content.querySelector('#choose-room').addEventListener('change',e=>{location.hash=href(sheet,e.target.value);});
     const brief=content.querySelector('.stage-brief');
     brief.addEventListener('toggle',()=>{if(brief.isConnected) stageExpanded=brief.open;});

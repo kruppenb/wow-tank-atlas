@@ -1,0 +1,26 @@
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#101c23;--ink:#e6efed;--sub:#afbfbe;--rule:#3b5057;--skip:#f0bd84;
+  --surface:#1a2b32;--control:#253b40;--link:#b2e0cd;--strong:#e1f2e9;
+}
+[data-theme="dark"] :is(.room-book,.guide-bar,.nav-jumps,.map-panel,.run-context){background:var(--surface);border-color:var(--rule)}
+[data-theme="dark"] .room-book{background:var(--paper)}
+[data-theme="dark"] :is(.stage h3,.boss-list strong,.order h4,.stage-brief summary,.room-goal,.order-head h3,.guide-bar nav a[aria-current]){color:var(--strong)}
+[data-theme="dark"] :is(.boss-list p,.stage-note,.room-picker,.stage-brief p,.encounter-cue p,.floor-label,.order .pack-names,.guide-bar button){color:var(--sub)}
+[data-theme="dark"] :is(.room-ref,.room-foot a,.guide-bar nav a,.room-where a,.run-print,.boss-room-links,.pager a,.encounter-cue a,.nav-jumps button,.highlight:hover,.highlight[aria-pressed=true],.source-links a:hover){color:var(--link)}
+[data-theme="dark"] :is(.stage-brief,.encounter-cue,.order,.map-head,.floor-label,.room-controls,.floor-key){border-color:var(--rule)}
+[data-theme="dark"] .stage:before{border-color:var(--rule)}
+[data-theme="dark"] .guide-bar nav a[aria-current]{border-color:#9dd3b8}
+[data-theme="dark"] :is(.room-picker select,.floor-label select,.map-open,.page-turns a,.stage-number){background:var(--control);color:var(--strong);border-color:#59736f}
+[data-theme="dark"] :is(.map-open:hover,.page-turns a:hover,.floor-label select:hover){background:#355048}
+[data-theme="dark"] .page-turns a:last-child{background:#a7d8be;color:#132b23;border-color:#a7d8be}
+[data-theme="dark"] .stage:last-child .stage-number{background:#39614f;color:white}
+[data-theme="dark"] :is(.sect-title>svg,.map-head h2 svg,.boss-list .modifier,.call-kind){color:#e9c397}
+[data-theme="dark"] :is(.order[data-type=skip] .call-kind,.map-caption){color:#b7c8ce}
+[data-theme="dark"] :is(.order[data-type=boss] .call-kind,.encounter-cue>span){color:#f1a99e}
+[data-theme="dark"] .order[data-type=move] .call-kind{color:#9ddcbf}
+[data-theme="dark"] .order-key{color:#f3d69d;background:#3f3629;border-color:#967f56}
+[data-theme="dark"] .order[data-type=skip] .order-key{color:#d5e2e3;background:#2b3e44;border-color:#71848a}
+[data-theme="dark"] .order[data-type=boss] .order-key{color:#ffcbc1;background:#483334;border-color:#a16e67}
+[data-theme="dark"] .order[data-type=move] .order-key{color:#c5ecdc;background:#284239;border-color:#658f7e}
+[data-theme="dark"] :is(button,a,summary,select):focus-visible{outline-color:#8ed8ec}

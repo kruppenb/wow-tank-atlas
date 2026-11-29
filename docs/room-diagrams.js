@@ -44,7 +44,7 @@ globalThis.atlasRoomMap = (() => {
     return '<circle r="10.8" fill="'+color+'"/>';
   }
 
-  return function atlasRoomMap(sheet,room,print,{viewport,coord,line,travelArrows,bestBadge,escape}) {
+  function atlasRoomMap(sheet,room,print,{viewport,coord,line,travelArrows,bestBadge,escape}) {
     const floor=atlasMaps[sheet.level][room.floor], art=atlasFloorArt[sheet.level]?.[room.floor];
     const walk=pathThrough(floor,room);
     const groups=room.calls.map((call,i)=>({...call,key:String(i+1),actionLabel:labels[call.type],members:[]}));
@@ -95,5 +95,7 @@ globalThis.atlasRoomMap = (() => {
       (kinds.includes('move')?'<span><i class="walk-symbol">●</i>Position</span>':'')+(npcs.length?'<span>○ Recorded NPC</span>':'');
     const hint=(art?.src?'':'Schematic floor plan. ')+'Numbers mark pull, skip and movement locations.'+(npcs.length?' Select a hollow dot to identify a recorded NPC.':' Pack positions are approximate.');
     return {groups,svg,legend,hint};
-  };
+  }
+  atlasRoomMap.pathThrough=pathThrough;
+  return atlasRoomMap;
 })();
