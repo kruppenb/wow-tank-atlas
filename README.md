@@ -20,6 +20,8 @@ This repository publishes `main` → `/docs`. Changes pushed to that folder upda
 
 Pick a dungeon by target level. Its **Quick sheet** opens with a full floor map and lettered landmarks. Multi-floor dungeons have a floor selector. Select a stage’s room range to start that stretch, or a boss’s room number to jump straight to its fight.
 
+Open **Loot** to scan notable drops by boss and see the classes and specs they suit. Hover, focus, or tap an item for its slot, level, stats, effects, and item record. These fit labels are quick guidance for an at-level group, not a replacement for comparing your current gear.
+
 **Next room** advances to the next movement instruction or boss cue with the map fitted to the screen. Choose **Room map** for individual pulls or **Full floor** to follow that room’s highlighted path across the dungeon floor. Select a tank call to highlight it. The room selector and detour links include optional wings. **Quick sheet** returns to the overview.
 
 **Dark mode** starts with your device preference. The header toggle saves your choice for later visits in the same browser.
@@ -27,3 +29,5 @@ Pick a dungeon by target level. Its **Quick sheet** opens with a full floor map 
 **Print sheet** gives the current dungeon overview. **Print with maps** adds a page for each room, including optional wings. **Print all 17 sheets** prints one overview per dungeon.
 
 Numbered markers in the expanded guides locate pull, skip and movement calls. Historical NPC dots are available where the snapshot and floor elevation could be matched. Patrols, events and pack positions can vary in play. Each sheet lists its sources under **Route notes & sources**. Game map art © Blizzard Entertainment. [ForeverDungeons historical data](https://www.foreverdungeons.com/dungeons/) · [Forever Dungeon Routes geometry](https://github.com/Checkov23/ForeverDungeonRoutes) · [MIT license](docs/assets/routes-license.txt)
+
+Item icon art © Blizzard Entertainment, retrieved from [Wowhead’s icon service](https://wow.zamimg.com/images/wow/icons/medium/inv_misc_questionmark.jpg) and stored locally for offline use.

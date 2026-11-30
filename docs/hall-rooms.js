@@ -207,7 +207,7 @@
     const prev=sameDetour(rooms[index],rooms[index-1])?rooms[index-1]:rooms.slice(0,index).reverse().find(r=>!r.detour);
     const previous=prev?'<a rel="prev" href="'+href(sheet,prev.id)+'">Previous room</a>':'';
     const nextLink=next?'<a rel="next" href="'+href(sheet,next.id)+'">Next room</a>':'<a data-finish-run href="#'+sheet.slug+'">Finish run</a>';
-    return '<div class="room-controls"><div class="room-where"><h1>'+escape(sheet.name)+'</h1><a href="#'+sheet.slug+'">Quick sheet</a></div><label class="room-picker"><span class="sr-only">Room</span><select id="choose-room">'+options+'</select></label>'+
+    return '<div class="room-controls"><div class="room-where"><h1>'+escape(sheet.name)+'</h1><span class="room-view-links"><a href="#'+sheet.slug+'">Quick sheet</a><a href="#'+sheet.slug+'/loot">Loot</a></span></div><label class="room-picker"><span class="sr-only">Room</span><select id="choose-room">'+options+'</select></label>'+
       '<nav class="page-turns" aria-label="Room navigation">'+previous+nextLink+'</nav></div>';
   }
 
