@@ -1,0 +1,15 @@
+services:
+  dashboard:
+    command: ["python", "-Bu", "sync.py", "serve", "--wow", "/game/_forever_", "--bind", "0.0.0.0", "--no-browser"]
+    volumes:
+      - type: bind
+        source: ${WOW_ROOT:-C:/Program Files (x86)/World of Warcraft/_forever_}/WTF/Account
+        target: /game/_forever_/WTF/Account
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WOW_ROOT:-C:/Program Files (x86)/World of Warcraft/_forever_}/Interface/AddOns/ForeverCompanion
+        target: /game/_forever_/Interface/AddOns/ForeverCompanion
+        bind:
+          create_host_path: false

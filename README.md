@@ -4,6 +4,8 @@ Tank Atlas covers the 16 dungeons on the WoW Forever Alliance leveling route and
 
 ## Open locally
 
+On Windows, double-click [Open Forever Companion.bat](Open%20Forever%20Companion.bat) to open your [Friends tracker](http://127.0.0.1:8765/#friends). It follows characters through the public Armory, even on a computer without WoW. With the addon installed, the same launcher also connects your inventory and other saved character data. [Dashboard setup](ForeverCompanion/README.md#run-the-dashboard-in-docker)
+
 Open [the guide](docs/index.html) in a browser. Keep the contents of the `docs` directory together. All route data, artwork and fonts are local. Source links open online.
 
 To serve the same site on your computer, run this from the project directory and open [the local site](http://localhost:8000/).

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forever Companion</title>
+<link rel="stylesheet" href="/party/friends.css">
+<link rel="stylesheet" href="/party/companion.css">
+<main>
+  <header class="top"><div class="brand-block"><h1>Forever Companion</h1><p id="dashboard-context">US Alliance Normal · Local, read-only dashboard</p></div><nav id="tabs" aria-label="Dashboard views"></nav><select id="character" aria-label="Saved character"></select></header>
+  <p id="status" class="warning">Loading…</p><div class="cards" id="metrics"></div><section id="view" class="panel"></section>
+  <section id="friends-panel" aria-labelledby="friends-title" hidden>
+    <header class="party-titlebar">
+      <div><h2 id="friends-title">Friends</h2><p id="party-summary">Loading the roster…</p></div>
+      <button type="button" id="add-friend" class="party-primary" aria-controls="friend-form" aria-expanded="false"><span aria-hidden="true">＋</span> Add a friend</button>
+    </header>
+    <form id="friend-form" class="friend-form" hidden>
+      <label>Character name<input name="name" placeholder="First name and surname" required maxlength="49"></label>
+      <label>Nickname (optional)<input name="nickname" maxlength="64"></label>
+      <label>Region<select name="region"><option value="us">US</option><option value="eu">EU</option><option value="kr">KR</option><option value="tw">TW</option></select></label>
+      <button type="submit" class="party-primary">Track character</button>
+    </form>
+    <p role="status" id="friend-feedback"></p>
+    <p role="status" id="roster-error" class="warning" hidden></p>
+    <section class="run-planner" aria-label="Dungeon planner" id="run-planner" hidden>
+      <div class="run-board">
+        <div id="run-feature"></div>
+        <section class="readiness">
+          <header><h3>Party readiness</h3><button type="button" id="edit-party" aria-haspopup="dialog">Edit party</button></header>
+          <p id="readiness-summary"></p><ul id="readiness-list"></ul>
+        </section>
+      </div>
+      <div class="next-routes" id="next-routes"></div>
+    </section>
+    <div class="roster-heading"><h3>Character roster</h3><small>Armory checks hourly</small></div>
+    <div id="roster">Loading characters…</div>
+    <dialog id="party-dialog" aria-labelledby="party-dialog-title">
+      <form method="dialog">
+        <h3 id="party-dialog-title">Plan your party</h3>
+        <label id="region-choice" hidden>Party region<select id="party-region"></select></label>
+        <fieldset><legend>Include in dungeon suggestions</legend><div id="party-choices"></div></fieldset>
+        <label for="my-level">Your level <small>(optional)</small></label>
+        <input id="my-level" type="number" min="1" max="60" step="1" placeholder="1–60" aria-describedby="level-hint">
+        <p id="level-hint">Include yourself here if your character is outside the roster.</p>
+        <div class="dialog-actions"><button type="button" id="cancel-party">Cancel</button><button class="party-primary" value="apply">Apply party</button></div>
+      </form>
+    </dialog>
+  </section>
+  <p id="market-note">Market data: <a href="https://auctionhouse.tk.gg/data/" target="_blank" rel="noreferrer">auctionhouse.tk.gg</a> / Blizzard Battle.net API. Prices are hourly snapshot asks, not guaranteed sales. Character snapshots update only after logout or <code>/reload</code>; in-game /fc updates during play.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const views=['Inventory','Craft for profit','Harvest / reserve','Gear','Friends'];
+let snapshots=[];
+let market=null;
+let active=location.hash==='#friends'?'Friends':'Inventory';
+let selected='';
+let filter='';
+let lastRevision='';
+let characterState='';
+const money=n=>n==null?'—':(n<0?'−':'')+(Math.floor(Math.abs(n)/10000)?Math.floor(Math.abs(n)/10000)+'g ':'')+(Math.floor(Math.abs(n)/100)%100?Math.floor(Math.abs(n)/100)%100+'s ':'')+Math.round(Math.abs(n)%100)+'c';
+const age=t=>t?new Date(t*1000).toLocaleString():'not available';
+function text(tag,value){
+  const el=document.createElement(tag);
+  el.textContent=String(value??'—');
+  return el;
+}
+function table(headers,rows,className=''){
+  const wrapper=document.createElement('div');
+  const result=document.createElement('table');
+  const head=document.createElement('thead');
+  const heading=document.createElement('tr');
+  wrapper.className='table-wrap';
+  result.className=className;
+  headers.forEach(value=>heading.append(text('th',value)));
+  head.append(heading);
+  result.append(head);
+
+  const body=document.createElement('tbody');
+  rows.forEach(row=>{
+    const tr=document.createElement('tr');
+    row.forEach(value=>{
+      const td=document.createElement('td');
+      if(value&&typeof value==='object'&&'value' in value){
+        const span=text('span',value.value);
+        span.className=value.className||'';
+        td.append(span);
+      }else td.append(document.createTextNode(String(value??'—')));
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+  result.append(body);
+  wrapper.append(result);
+  return wrapper;
+}
+function card(label,value){
+  const el=document.createElement('div');
+  el.className='metric';
+  el.append(text('small',label),text('strong',value));
+  return el;
+}
+function line(parent,value){parent.append(text('p',value))}
+function emptyState(title,copy){
+  const el=document.createElement('div');
+  el.className='empty-state';
+  el.append(text('strong',title),text('span',copy));
+  return el;
+}
+function itemPrice(item,snapshot){
+  const current=market&&market.key===snapshot.meta.market&&market.timestamp>=snapshot.meta.market_timestamp;
+  return current?(market.items[item.id]?.ask??null):item.ask;
+}
+// Display and sorting deliberately share this one stack-total calculation.
+function totalAuctionNet(item,snapshot){
+  if(/BOUND|QUEST|CHECK BINDING/i.test(item.action||''))return null;
+  const ask=itemPrice(item,snapshot);
+  return ask==null?null:Math.floor(ask*.95)*item.count;
+}
+function actionClass(action){
+  const value=String(action||'').toLowerCase();
+  if(/vendor|sell/.test(value))return'action-vendor';
+  if(/keep|reserve|bank/.test(value))return'action-keep';
+  if(/bound|quest|check binding/.test(value))return'action-bound';
+  if(/auction|list/.test(value))return'action-auction';
+  return'action-other';
+}
+function currentSnapshot(){return snapshots.find(s=>s.meta.character+'@'+s.meta.realm===selected)||snapshots[0]}
+function inventoryRows(snapshot){
+  const query=filter.trim().toLowerCase();
+  return snapshot.bag
+    .filter(item=>item.name.toLowerCase().includes(query))
+    .map(item=>({item,net:totalAuctionNet(item,snapshot)}))
+    .sort((a,b)=>{
+      if(a.net==null&&b.net!=null)return 1;
+      if(a.net!=null&&b.net==null)return -1;
+      if(a.net!==b.net)return(b.net||0)-(a.net||0);
+      return a.item.name.localeCompare(b.item.name);
+    })
+    .map(({item,net})=>[
+      item.name,
+      money(net),
+      item.count,
+      money(item.vendor==null?null:item.vendor*item.count),
+      {value:item.action||'—',className:'action-chip '+actionClass(item.action)}
+    ]);
+}
+function renderInventoryTable(snapshot){
+  const holder=$('inventory-ledger');
+  if(holder){
+    const rows=inventoryRows(snapshot);
+    holder.replaceChildren(rows.length?table(['Item','Total AH net','Count','Vendor total','Action'],rows,'ledger-table'):emptyState('No inventory matches','Try a different item filter or save a fresh bag snapshot in-game.'));
+  }
+}
+function formatMaterials(materials){
+  if(!Array.isArray(materials)||!materials.length)return'Open your profession and type /reload to save ingredients.';
+  return materials.map(m=>`${m.name||`Item ${m.id}`} × ${m.quantity}`).join(', ');
+}
+function friendlySlot(slot){
+  const names={
+    INVTYPE_HEAD:'Head',
+    INVTYPE_NECK:'Neck',
+    INVTYPE_SHOULDER:'Shoulders',
+    INVTYPE_CHEST:'Chest',
+    INVTYPE_ROBE:'Chest',
+    INVTYPE_WAIST:'Waist',
+    INVTYPE_LEGS:'Legs',
+    INVTYPE_FEET:'Feet',
+    INVTYPE_WRIST:'Wrists',
+    INVTYPE_HAND:'Hands',
+    INVTYPE_FINGER:'Finger',
+    INVTYPE_TRINKET:'Trinket',
+    INVTYPE_CLOAK:'Back',
+    INVTYPE_WEAPON:'One-hand weapon',
+    INVTYPE_2HWEAPON:'Two-hand weapon',
+    INVTYPE_WEAPONMAINHAND:'Main-hand weapon',
+    INVTYPE_WEAPONOFFHAND:'Off-hand weapon',
+    INVTYPE_HOLDABLE:'Held in off-hand'
+  };
+  return names[slot]||String(slot||'Other')
+    .replace(/^INVTYPE_/,'')
+    .toLowerCase()
+    .replaceAll('_',' ');
+}
+function isWeapon(item){
+  return/WEAPON|HOLDABLE/.test(item.slot||'');
+}
+function signed(value){
+  return`${value>=0?'+':'−'}${Math.abs(value).toFixed(1)}`;
+}
+function dps(value){
+  return value.toLocaleString(undefined,{maximumFractionDigits:2});
+}
+function signedDps(value){
+  return`${value>=0?'+':'−'}${dps(Math.abs(value))}`;
+}
+function renderWeaponScanSummary(view,snapshot,weaponGains,legacyWeapons){
+  const scan=snapshot.weaponscan?.[0];
+  if(!scan){
+    if(!weaponGains.length&&legacyWeapons.length){
+      line(view,'No measured weapon upgrades in this save. Open Gear in game and type /reload for a fresh scan.');
+    }else if(!weaponGains.length){
+      line(view,'No measured weapon upgrades in this save.');
+    }
+    if(weaponGains.length&&legacyWeapons.length){
+      line(view,'Some saved weapon candidates need a fresh in-game Gear scan before they can be compared.');
+    }
+    return;
+  }
+
+  const equippedName=String(scan.equipped_name||'').trim();
+  const equippedDps=Number.isFinite(scan.equipped_dps)?scan.equipped_dps:null;
+  if(equippedName&&equippedDps!=null){
+    line(view,`Equipped: ${equippedName} · ${dps(equippedDps)} base DPS.`);
+  }else if(equippedName){
+    line(view,`Equipped: ${equippedName}. Base DPS was not measured.`);
+  }else if(equippedDps!=null){
+    line(view,`Equipped weapon: ${dps(equippedDps)} base DPS.`);
+  }
+
+  const eligible=Number.isFinite(scan.eligible_count)?scan.eligible_count:null;
+  const measured=Number.isFinite(scan.measured_count)?scan.measured_count:null;
+  if(eligible==null||measured==null){
+    line(view,'Weapon scan counts are unavailable. Open Gear in game and type /reload for a fresh scan.');
+    return;
+  }
+  if(eligible===0){
+    line(view,'No weapon candidates met the level and budget filters.');
+    return;
+  }
+  if(eligible!=null&&measured===0){
+    line(view,`${eligible} eligible weapon ${eligible===1?'candidate was':'candidates were'} found, but base DPS could not be measured.`);
+    return;
+  }
+  if(measured!=null&&!weaponGains.length){
+    line(view,`No higher base DPS was found among ${measured} measured ${measured===1?'candidate':'candidates'}.`);
+  }
+  if(eligible!=null&&measured!=null&&measured<eligible){
+    const missing=eligible-measured;
+    line(view,`${missing} additional ${missing===1?'candidate needs':'candidates need'} item data before comparison.`);
+  }else if(eligible!=null&&measured!=null&&measured>0){
+    line(view,`Compared ${measured} of ${eligible} eligible ${eligible===1?'candidate':'candidates'}.`);
+  }
+}
+function renderGear(view,snapshot){
+  const low=Math.max(1,snapshot.meta.level-3);
+  const high=snapshot.meta.level;
+  const band=snapshot.gear.filter(item=>Number.isFinite(item.required_level)&&item.required_level>=low&&item.required_level<=high);
+  line(view,`Required-level band: ${low}–${high}.`);
+
+  const armor=band.filter(item=>!isWeapon(item)&&Number.isFinite(item.delta)&&item.delta>0);
+  view.append(text('h3','Armor and accessories · weighted base-stat points'));
+  if(armor.length){
+    view.append(table(
+      ['Item','Slot','Required level','Snapshot ask','Weighted-point change'],
+      armor.map(item=>[item.name,friendlySlot(item.slot),item.required_level,money(item.price),signed(item.delta)])
+    ));
+  }else{
+    line(view,'No armor or accessory improvements found in this level band.');
+  }
+
+  const scoredWeapons=band.filter(item=>
+    isWeapon(item)&&Number.isFinite(item.dps)&&Number.isFinite(item.equipped_dps)
+  );
+  const weaponGains=scoredWeapons.filter(item=>item.dps>item.equipped_dps);
+  const legacyWeapons=snapshot.gear.filter(item=>
+    isWeapon(item)&&(!Number.isFinite(item.dps)||!Number.isFinite(item.equipped_dps))
+  );
+  view.append(text('h3','Weapons · base weapon DPS'));
+  renderWeaponScanSummary(view,snapshot,weaponGains,legacyWeapons);
+  if(weaponGains.length){
+    view.append(table(
+      ['Item','Slot','Required level','Snapshot ask','Candidate DPS','Equipped DPS','DPS change'],
+      weaponGains.map(item=>[
+        item.name,
+        friendlySlot(item.slot),
+        item.required_level,
+        money(item.price),
+        dps(item.dps),
+        dps(item.equipped_dps),
+        signedDps(item.dps-item.equipped_dps)
+      ])
+    ));
+  }
+  if(!band.length&&!snapshot.weaponscan?.length)line(view,'Open Gear in game and type /reload to save candidates.');
+}
+function renderStatus(snapshot){
+  if(!snapshot)return;
+  const meta=snapshot.meta;
+  const live=market&&market.key===meta.market&&market.timestamp>=meta.market_timestamp;
+  const browserTime=live?market.timestamp:meta.market_timestamp;
+  const stale=browserTime&&Date.now()/1000-browserTime>7200?' · MARKET STALE':'';
+  $('status').textContent=`Character saved ${age(meta.timestamp)} · Addon prices ${age(meta.market_timestamp)} · Browser prices ${age(browserTime)}${stale}`;
+}
+function render(){
+  const showFriends=active==='Friends';
+  document.body.classList.toggle('party-active',showFriends);
+  $('dashboard-context').textContent=showFriends?'WoW Forever · Alliance dungeon routes':'US Alliance Normal · Local, read-only dashboard';
+  $('friends-panel').hidden=!showFriends;
+  for(const id of ['character','metrics','status','view','market-note'])$(id).hidden=showFriends;
+  if(showFriends)return;
+  const focused=document.activeElement?.id==='inventory-filter';
+  const start=focused?document.activeElement.selectionStart:null;
+  const end=focused?document.activeElement.selectionEnd:null;
+  const snapshot=currentSnapshot();
+  const view=$('view');
+  $('metrics').replaceChildren();
+  view.replaceChildren();
+  view.append(text('h2',active));
+  if(!snapshot){
+    $('status').textContent='No addon snapshot available.';
+    view.append(emptyState(`${active} is waiting for a snapshot`, 'Install Forever Companion, open the matching in-game view, and type /reload to save data.'));
+    return;
+  }
+
+  const meta=snapshot.meta;
+  let value=0;
+  let unknown=0;
+  snapshot.bag.forEach(item=>{
+    if(/BOUND|QUEST|CHECK BINDING/i.test(item.action||''))return;
+    const net=totalAuctionNet(item,snapshot);
+    if(net==null)unknown++;
+    else value+=net;
+  });
+  renderStatus(snapshot);
+  const alchemy=snapshot.skill.find(item=>item.name==='Alchemy')?.rank??'?';
+  const herbalism=snapshot.skill.find(item=>item.name==='Herbalism')?.rank??'?';
+  $('metrics').append(
+    card(meta.character+' · Level',meta.level),
+    card('Cash',money(meta.money)),
+    card('Priced tradeable bag value',money(value)+(unknown?' + ?':'')),
+    card('Alchemy / Herbalism',[alchemy,herbalism].join(' / '))
+  );
+  if(active==='Inventory'){
+    const input=document.createElement('input');
+    input.id='inventory-filter';
+    input.type='search';
+    input.placeholder='Filter inventory by item name';
+    input.setAttribute('aria-label','Filter inventory by item name');
+    input.value=filter;
+    input.oninput=()=>{
+      filter=input.value;
+      renderInventoryTable(snapshot);
+    };
+    view.append(input);
+    line(view,'Totals include the 5% auction fee. Bound, quest, and unchecked-binding items have no auction proceeds.');
+    const ledger=document.createElement('div');
+    ledger.id='inventory-ledger';
+    view.append(ledger);
+    renderInventoryTable(snapshot);
+  }else if(active==='Craft for profit'){
+    line(view,'Estimated margins use snapshot prices. Materials are for one craft.');
+    if(snapshot.profit.length){
+      const showProfession=snapshot.profit.some(item=>String(item.profession||'').trim());
+      const headers=['Recipe','Materials per craft','Margin'];
+      if(showProfession)headers.push('Profession');
+      headers.push('Cash needed','Craftable','Est. sales / 24h','Sale via','Suggested batch');
+      const rows=snapshot.profit.map(item=>{
+        const row=[item.name,formatMaterials(item.materials),money(item.margin)];
+        if(showProfession)row.push(item.profession);
+        row.push(money(item.cash),item.ready,item.volume??'—',item.channel,item.sale_batch??'—');
+        return row;
+      });
+      view.append(table(headers,rows,'ingredients-table'));
+    }else{
+      view.append(emptyState('No profitable recipes yet','Open your profession and type /reload, then check again when market prices change.'));
+    }
+  }else if(active==='Harvest / reserve'){
+    line(view,'The addon calculates bag reserves for your next skill-up batch.');
+    if(snapshot.reserve.length){
+      view.append(table(['Material','Have','Reserve','Need'],snapshot.reserve.map(item=>{
+        const have=snapshot.bag
+          .filter(b=>b.id===item.id&&!b.action.includes('QUEST'))
+          .reduce((sum,b)=>sum+b.count,0);
+        return[item.name,have,item.needed,Math.max(0,item.needed-have)];
+      })));
+    }else{
+      view.append(emptyState('No reserve data yet','Open your profession and type /reload so the addon can calculate the next skill-up reserve.'));
+    }
+    line(view,'Open Gather in game for unlocked herb nodes and prices.');
+  }else renderGear(view,snapshot);
+  if(focused&&active==='Inventory'){
+    const input=$('inventory-filter');
+    input.focus();
+    input.setSelectionRange(start,end);
+  }
+}
+function renderTabs(){
+  const buttons=views.map(name=>{
+    const button=text('button',name);
+    button.type='button';
+    button.setAttribute('aria-selected',name===active);
+    button.onclick=()=>{
+      active=name;
+      history.replaceState(null,'',active==='Friends'?'#friends':location.pathname);
+      Array.from($('tabs').children).forEach(child=>
+        child.setAttribute('aria-selected',child.textContent===active)
+      );
+      render();
+      if(active==='Friends'||!lastRevision)refresh();
+    };
+    return button;
+  });
+  $('tabs').replaceChildren(...buttons);
+}
+function updateCharacterPicker(){
+  const state=snapshots.map(({meta})=>`${meta.character}@${meta.realm}:${meta.timestamp}`).join('|');
+  if(state===characterState)return;
+  characterState=state;
+
+  const latest=text('option','Follow latest save');
+  latest.value='';
+  const options=snapshots.map(({meta})=>{
+    const option=text('option',[meta.character,meta.realm].filter(Boolean).join(' · '));
+    option.value=meta.character+'@'+meta.realm;
+    return option;
+  });
+  if(!options.some(option=>option.value===selected))selected='';
+  $('character').replaceChildren(latest,...options);
+  $('character').value=selected;
+}
+function compactHash(value){
+  const source=JSON.stringify(value);
+  let hash=2166136261;
+  for(let index=0;index<source.length;index++){
+    hash^=source.charCodeAt(index);
+    hash=Math.imul(hash,16777619);
+  }
+  return(hash>>>0).toString(36);
+}
+function stateRevision(state){
+  const marketRevision=[state.market?.key,state.market?.timestamp].join(':');
+  return marketRevision+'|'+compactHash(state.snapshots);
+}
+$('character').onchange=event=>{
+  selected=event.target.value;
+  render();
+};
+async function refresh(){
+  if(active==='Friends'){await friendsPage.refresh();return}
+  try{
+    const response=await fetch('/api/state',{cache:'no-store'});
+    if(!response.ok)throw Error(response.status);
+    const state=await response.json();
+    const revision=stateRevision(state);
+    if(revision===lastRevision){
+      renderStatus(currentSnapshot());
+      return;
+    }
+    lastRevision=revision;
+    snapshots=state.snapshots;
+    market=state.market;
+    updateCharacterPicker();
+    render();
+  }catch(error){
+    $('status').textContent='Local service unavailable. The displayed data may be stale.';
+  }
+}
+</script>
+<script src="/party/routes.js"></script>
+<script src="/party/quests.js"></script>
+<script src="/party/friends.js"></script>
+<script>
+renderTabs();
+render();
+refresh();
+setInterval(refresh,5000);
+</script>
+</html>
