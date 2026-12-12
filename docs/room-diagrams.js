@@ -22,11 +22,11 @@ globalThis.atlasRoomMap = (() => {
   }
 
   function nearbyNpcs(sheet,room,art,bounds) {
-    const snapshot=recordedDungeons[sheet.level];
+    const snapshot=recordedDungeons[sheet.atlasId];
     if (!snapshot || !art?.project || room.spawns===false) return [];
     // On vertically overlapping maps, display NPCs only where the room specifies an elevation range.
-    if ([20,34,46,54].includes(sheet.level) && !room.z) return [];
-    const key=sheet.level+'/'+room.floor;
+    if ([20,34,46,54].includes(sheet.atlasId) && !room.z) return [];
+    const key=sheet.atlasId+'/'+room.floor;
     if (!projectedFloors.has(key)) {
       const [a,b,c,d,k,f]=art.project;
       projectedFloors.set(key,snapshot.points.map(([name,east,south,z])=>({
@@ -45,7 +45,7 @@ globalThis.atlasRoomMap = (() => {
   }
 
   function atlasRoomMap(sheet,room,print,{viewport,coord,line,travelArrows,bestBadge,escape}) {
-    const floor=atlasMaps[sheet.level][room.floor], art=atlasFloorArt[sheet.level]?.[room.floor];
+    const floor=atlasMaps[sheet.atlasId][room.floor], art=atlasFloorArt[sheet.atlasId]?.[room.floor];
     const walk=pathThrough(floor,room);
     const groups=room.calls.map((call,i)=>({...call,key:String(i+1),actionLabel:labels[call.type],members:[]}));
     const bounds=crop(walk,groups), {point,scale}=viewport({bounds});

@@ -14,8 +14,8 @@ let totalRooms=0, totalLootItems=0;
 assert.equal(sheets.length,17);
 assert.deepEqual(Object.keys(atlasLoot).sort(),sheets.map(sheet=>sheet.slug).sort(),'one loot record per dungeon');
 for (const sheet of sheets) {
-  const hall=sheet.level===16;
-  const rooms=hall?hallPlans:roomRoutes[sheet.level];
+  const hall=sheet.atlasId===16;
+  const rooms=hall?hallPlans:roomRoutes[sheet.atlasId];
   const ids=rooms.map(room=>room.id);
   const loot=atlasLoot[sheet.slug];
   assert(loot && Array.isArray(loot.sources) && loot.sources.length,sheet.name+' loot sources');
@@ -55,7 +55,7 @@ for (const sheet of sheets) {
   assert(rooms.some(r=>!r.detour),sheet.name+' main route');
   for (const room of rooms) {
     const label=sheet.name+' / '+room.name;
-    const floor=atlasMaps[sheet.level][room.floor];
+    const floor=atlasMaps[sheet.atlasId][room.floor];
     assert(floor && room.goal && room.calls?.length,label);
     assert(room.calls.every(c=>['pull','skip','move','boss'].includes(c.type) && c.title && c.text && (!c.at || point(c.at))),label+' calls');
     assert(room.calls.some(c=>c.at),label+' needs a mapped decision');
@@ -67,7 +67,7 @@ for (const sheet of sheets) {
     }
     if (room.z) assert(point(room.z) && room.z[0]<=room.z[1],label+' elevation');
   }
-  for (const art of atlasFloorArt[sheet.level]) {
+  for (const art of atlasFloorArt[sheet.atlasId]) {
     assert(art.project.length===6 && art.project.every(Number.isFinite),'Floor transform '+art.floorId);
     assert(art.src && fs.existsSync(path.join(docs,art.src)),'Missing floor '+art.floorId);
   }

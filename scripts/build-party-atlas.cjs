@@ -8,10 +8,10 @@ const sheets = ['early', 'classic', 'mid', 'late'].flatMap(group => {
   return globalThis[group + 'Sheets'];
 });
 const routes = sheets.sort((a, b) => a.level - b.level)
-  .map(({slug, name, level, zone, optional}) => ({slug, name, level, zone, optional: Boolean(optional)}));
+  .map(({slug, name, level, atlasId, levelRange, zone, optional}) => ({slug, name, level, atlasId, levelRange, zone, optional: Boolean(optional)}));
 fs.mkdirSync(path.join(party, 'routes'), {recursive: true});
-for (const {level} of routes) {
-  const file = 'level-' + level + '.webp';
+for (const {atlasId} of routes) {
+  const file = 'level-' + atlasId + '.webp';
   fs.copyFileSync(path.join(docs, 'assets', file), path.join(party, 'routes', file));
 }
 for (const file of ['atlas-mark.svg', 'spectral-latin-600-normal.woff2', 'source-sans-3-latin-wght-normal.woff2',

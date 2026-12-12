@@ -140,7 +140,7 @@ function members() {
 }
 function routeArt(route) {
   const art = element('img', 'route-art');
-  art.src = '/party/routes/level-' + route.level + '.webp';
+  art.src = '/party/routes/level-' + route.atlasId + '.webp';
   art.alt = '';
   return art;
 }
@@ -295,7 +295,7 @@ function renderPlanner() {
   const route = partyRoutes[index];
   feature.append(routeArt(route));
   copy.append(element('h3', '', route.name), element('p', 'feature-meta',
-    route.zone + ' · Target level ' + route.level + (route.optional ? ' · Optional route' : '')));
+    route.zone + (route.levelRange === '60' ? ' · Level 60' : ' · Polestar best at ' + route.level + ' · Dungeon range ' + route.levelRange) + (route.optional ? ' · Optional route' : '')));
   actions.append(externalLink('Open route guide ↗', guideBase + route.slug, 'route-button'), questButton(route));
   copy.append(actions);
   feature.append(copy);
