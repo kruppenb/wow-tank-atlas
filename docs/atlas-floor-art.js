@@ -15,6 +15,11 @@ globalThis.atlasFloorArt = {
   25: [
     {"floorId":225,"src":"assets/floors/225.webp","bounds":[0.0,0.0,1.5,1.0],"project":[0.00396667988893,0.0,0.752955176517,0.0,0.00396667988893,0.875168583895],"basis":"Blizzard dungeon map"}
   ],
+  27: [
+    {"floorId":221,"src":"assets/floors/221.webp","bounds":[0.0,0.0,1.5,1.0],"project":[0.0016964103956,0.0,0.853158716157,0.0,0.0016964103956,-0.148724299383],"basis":"Blizzard dungeon map"},
+    {"floorId":222,"src":"assets/floors/222.webp","bounds":[0.0,0.0,1.5,1.0],"project":[0.0016964103956,0.0,0.513876637036,0.0,0.0016964103956,-0.572826898283],"basis":"Blizzard dungeon map"},
+    {"floorId":223,"src":"assets/floors/223.webp","bounds":[0.0,0.0,1.5,1.0],"project":[0.00527741617704,0.0,0.015462829399,0.0,0.00527741617704,-3.629120782465],"basis":"Blizzard dungeon map"}
+  ],
   28: [
     {"floorId":1029981,"src":"assets/floors/1029981.webp","bounds":[0.0,0.0,1.5,1.0],"project":[0.0014593359885,-1.84642368e-06,-2.264703795,-2.64899601e-06,0.00149192955,-5.30370627],"basis":"Blizzard minimap"}
   ],

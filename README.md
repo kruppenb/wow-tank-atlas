@@ -1,6 +1,6 @@
 # Tank Atlas
 
-Tank Atlas covers the 16 dungeons on the WoW Forever Alliance leveling route and the optional Ruins of Lordaeron run. Each has a one-page cheat sheet and a room walkthrough for an at-level five-player group. [Open the live Tank Atlas](https://kruppenb.github.io/wow-tank-atlas/)
+Tank Atlas covers the 16 dungeons on the WoW Forever Alliance leveling route and the optional Ruins of Lordaeron and Blackfathom Deeps runs. Each has a one-page cheat sheet and a room walkthrough for an at-level five-player group. [Open the live Tank Atlas](https://kruppenb.github.io/wow-tank-atlas/)
 
 ## Open locally
 
@@ -26,7 +26,7 @@ Open **Loot** to scan notable drops by boss and see the classes and specs they s
 
 **Dark mode** starts with your device preference. The header toggle saves your choice for later visits in the same browser.
 
-**Print sheet** gives the current dungeon overview. **Print with maps** adds a page for each room, including optional wings. **Print all 17 sheets** prints one overview per dungeon.
+**Print sheet** gives the current dungeon overview. **Print with maps** adds a page for each room, including optional wings. **Print all 18 sheets** prints one overview per dungeon.
 
 Numbered markers in the expanded guides locate pull, skip and movement calls. Historical NPC dots are available where the snapshot and floor elevation could be matched. Patrols, events and pack positions can vary in play. Each sheet lists its sources under **Route notes & sources**. Game map art © Blizzard Entertainment. [ForeverDungeons historical data](https://www.foreverdungeons.com/dungeons/) · [Forever Dungeon Routes geometry](https://github.com/Checkov23/ForeverDungeonRoutes) · [MIT license](docs/assets/routes-license.txt)
 

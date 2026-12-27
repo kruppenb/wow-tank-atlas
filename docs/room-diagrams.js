@@ -25,7 +25,7 @@ globalThis.atlasRoomMap = (() => {
     const snapshot=recordedDungeons[sheet.level];
     if (!snapshot || !art?.project || room.spawns===false) return [];
     // On vertically overlapping maps, display NPCs only where the room specifies an elevation range.
-    if ([20,34,46,54].includes(sheet.level) && !room.z) return [];
+    if ([20,27,34,46,54].includes(sheet.level) && !room.z) return [];
     const key=sheet.level+'/'+room.floor;
     if (!projectedFloors.has(key)) {
       const [a,b,c,d,k,f]=art.project;

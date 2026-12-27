@@ -22,7 +22,7 @@
   };
   const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + '</svg>';
   document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
-  const journalArt = new Set([20, 25, 34, 40, 46, 48, 54, 56]);
+  const journalArt = new Set([20, 25, 27, 34, 40, 46, 48, 54, 56]);
   const noteLabels = {
     18:{4:'Quest'}, 20:{0:'Skip'}, 31:{2:'Position'}, 40:{2:'Watch'}, 43:{4:'Pace'},
     46:{4:'Finish'}, 48:{2:'Hold',3:'Quest'}, 51:{1:'Watch',3:'Finish',4:'Return'},

@@ -1,4 +1,4 @@
-// Named pulls, route sections and optional branches for the eight Classic dungeons.
+// Named pulls, route sections and optional branches for the nine Classic dungeons.
 // Historical NPC positions: ForeverDungeons, build 1.60.1.70450; route geometry: DungeonRoutes.
 // The six idol coordinates use AzerothCore db_world/gameobject.sql, map 109, objects 148830–148835.
 // Encounter references are listed on the corresponding dungeon sheets.
@@ -286,6 +286,290 @@ Object.assign(globalThis.roomRoutes, {
         { type: "skip", title: "Remaining cells", text: "Only return to uncleared cells for bandanas or missing quest kills.", at: [1.2643,0.3211], mobs: ["Defias Inmate"] }
       ],
       bosses: [4]
+    }
+  ],
+  27: [
+    {
+      id: "entrance-cave",
+      name: "Entrance cave",
+      stage: 1,
+      floor: 0,
+      path: 0,
+      span: [0,3],
+      goal: "Follow the cave south from the entrance to the drowned ruins.",
+      calls: [
+        { type: "pull", title: "Murkshallow Snapclaw", text: "Take it alone near the entrance. It hits hard and can disarm you.", at: [0.7639,0.1541], mobs: ["Murkshallow Snapclaw"] },
+        { type: "pull", title: "Blindlight Murlocs", text: "Draw them back up the path. Their Sunder Armor stacks up on a slow kill.", at: [0.794,0.283], mobs: ["Blindlight Murloc", "Skittering Crustacean"] }
+      ],
+      bosses: [],
+      z: [-58,-45]
+    },
+    {
+      id: "drowned-sacellum",
+      name: "Drowned Sacellum",
+      stage: 1,
+      floor: 0,
+      path: 0,
+      span: [3,8],
+      goal: "Turn west through the ruins toward the large pool.",
+      calls: [
+        { type: "skip", title: "Eastern water", text: "Leave the murlocs in the deep water behind the ruins.", at: [0.882,0.393], mobs: ["Blindlight Murloc"] },
+        { type: "pull", title: "Snapclaws at the pool", text: "Pull these back into the ruins. Save a stun for the disarm.", at: [0.632,0.44], mobs: ["Murkshallow Snapclaw"] }
+      ],
+      bosses: [],
+      z: [-73,-45]
+    },
+    {
+      id: "manuscript",
+      name: "Sunken north side",
+      stage: 2,
+      floor: 0,
+      walk: [[0.6596,0.4331],[0.6088,0.4819],[0.55,0.5],[0.505,0.465],[0.4935,0.412]],
+      goal: "Dive here only for Gerrig Bonegrip’s quest, Knowledge in the Deeps.",
+      calls: [
+        { type: "pull", title: "Submerged naga", text: "Clear the Myrmidons and Sea Witches around the ruins before anyone loots.", at: [0.528,0.405], mobs: ["Blackfathom Myrmidon", "Blackfathom Sea Witch"] },
+        { type: "move", title: "Lorgalis Manuscript", text: "Everyone on the quest loots it from the pool floor. Watch your breath.", at: [0.4935,0.412] }
+      ],
+      bosses: [],
+      detour: true,
+      z: [-78,-60]
+    },
+    {
+      id: "ghamoo-ra",
+      name: "Ghamoo-ra’s island",
+      stage: 2,
+      floor: 0,
+      path: 0,
+      span: [8,11],
+      goal: "Cross to the raised middle of the pool and clear space around the turtle.",
+      calls: [
+        { type: "pull", title: "Aku’mai Fishers", text: "Take the turtles near his pocket first so Trample has nothing extra to pull in.", at: [0.473,0.637], mobs: ["Aku'mai Fisher"] },
+        { type: "boss", title: "Ghamoo-ra", text: "Use Sunder Armor or Faerie Fire. Face him away and pick him up again after Trample.", at: [0.494,0.602], mobs: ["Ghamoo-ra"] }
+      ],
+      bosses: [0],
+      z: [-58,-45]
+    },
+    {
+      id: "sarevess",
+      name: "Lady Sarevess’s alcove",
+      stage: 2,
+      floor: 0,
+      path: 0,
+      span: [11,16],
+      goal: "Follow the pool’s west side to the naga alcove at its far end.",
+      calls: [
+        { type: "pull", title: "Naga approach", text: "Break the Sea Witches’ line of sight. Fight away from Frost Nova range of the next pack.", at: [0.279,0.451], mobs: ["Blackfathom Sea Witch", "Blackfathom Myrmidon"] },
+        { type: "pull", title: "North-side pair", text: "Clear these before the boss so she has no help within reach.", at: [0.304,0.367], mobs: ["Blackfathom Myrmidon", "Blackfathom Sea Witch"] },
+        { type: "boss", title: "Lady Sarevess", text: "Hold all three. Control one add and kill the other first. Point Forked Lightning at an empty wall.", at: [0.159,0.37], mobs: ["Lady Sarevess"] }
+      ],
+      bosses: [1],
+      z: [-60,-45]
+    },
+    {
+      id: "thaelrid",
+      name: "Thaelrid’s ledge",
+      stage: 3,
+      floor: 0,
+      path: 0,
+      span: [16,31],
+      goal: "Retrace from Sarevess, then follow the west side south to Thaelrid.",
+      calls: [
+        { type: "move", title: "Argent Guard Thaelrid", text: "Turn in In Search of Thaelrid. Everyone takes Blackfathom Villainy before Kelris dies.", at: [0.312,0.753], mobs: ["Argent Guard Thaelrid"] },
+        { type: "skip", title: "Sunken naga", text: "Stay out of the water beside the path. More naga wait below.", at: [0.362,0.592] }
+      ],
+      bosses: [],
+      z: [-56,-45]
+    },
+    {
+      id: "south-gallery",
+      name: "South gallery",
+      stage: 3,
+      floor: 0,
+      path: 0,
+      span: [31,43],
+      goal: "Go east from Thaelrid and south to the mouth of the long tunnel.",
+      calls: [
+        { type: "pull", title: "Myrmidon pack", text: "Pull the naga north into cleared space. They disarm for eight seconds.", at: [0.439,0.898], mobs: ["Blackfathom Myrmidon"] },
+        { type: "pull", title: "Stealthed satyr", text: "Expect a Shadowstalker with this group. Remove Curse of Weakness if you can.", at: [0.44,0.865], mobs: ["Fallenroot Shadowstalker"] }
+      ],
+      bosses: [],
+      z: [-56,-45]
+    },
+    {
+      id: "satyr-tunnel",
+      name: "Satyr tunnel",
+      stage: 3,
+      floor: 0,
+      path: 0,
+      span: [43,61],
+      goal: "Work east through the tunnel, then north to the cave fork.",
+      calls: [
+        { type: "pull", title: "Sea Witches and satyr", text: "Use the bend to gather the casters. Kill one Witch at a time.", at: [0.609,0.929], mobs: ["Blackfathom Sea Witch", "Fallenroot Shadowstalker"] },
+        { type: "pull", title: "Hellcaller patrol", text: "Wait for the patrol, then pull it back. Interrupt or stun Mana Burn before your healer runs dry.", at: [0.8,0.89], mobs: ["Fallenroot Hellcaller", "Fallenroot Shadowstalker"] },
+        { type: "pull", title: "Tunnel exit", text: "Clear the satyrs at the last bend before stepping into the fork.", at: [0.855,0.812], mobs: ["Fallenroot Hellcaller", "Fallenroot Shadowstalker"] }
+      ],
+      bosses: [],
+      z: [-60,-43]
+    },
+    {
+      id: "gelihast",
+      name: "Gelihast’s cave",
+      stage: 3,
+      floor: 0,
+      path: 0,
+      span: [61,66],
+      goal: "From the fork, go north into the murloc cave for Gelihast and the shrine buff.",
+      calls: [
+        { type: "pull", title: "Oracles and Muckdwellers", text: "Pull one or two at a time. Interrupt Oracle heals. Empty the cave before the boss.", at: [0.845,0.573], mobs: ["Blindlight Oracle", "Blindlight Muckdweller"] },
+        { type: "boss", title: "Gelihast", text: "Hold him in the cleared cave. Net roots its target for up to ten seconds.", at: [0.784,0.551], mobs: ["Gelihast"] },
+        { type: "move", title: "Shrine", text: "Click the shrine behind him for a buff, then retrace to the fork.", at: [0.7962,0.5283] }
+      ],
+      bosses: [2],
+      detour: true,
+      z: [-52,-44]
+    },
+    {
+      id: "temple-crossroads",
+      name: "Temple crossroads",
+      stage: 3,
+      floor: 0,
+      path: 0,
+      span: [70,73],
+      goal: "Turn east at the fork and clear to the foot of the Moonshrine climb.",
+      calls: [
+        { type: "pull", title: "Fork patrol", text: "Catch the Hellcaller near the fork before starting the larger group.", at: [0.859,0.756], mobs: ["Fallenroot Hellcaller", "Blackfathom Sea Witch"] },
+        { type: "pull", title: "Crossroads group", text: "Naga and satyrs stand close together. Pull back west and keep ranged behind the corner.", at: [0.928,0.728], mobs: ["Fallenroot Hellcaller", "Blackfathom Sea Witch", "Blackfathom Myrmidon"] }
+      ],
+      bosses: [],
+      z: [-46,-37]
+    },
+    {
+      id: "lorgus-spur",
+      name: "Lorgus’s north spur",
+      stage: 4,
+      floor: 1,
+      walk: [[0.587,0.3135],[0.584,0.283],[0.582,0.201],[0.584,0.283],[0.635,0.283],[0.655,0.268],[0.661,0.232]],
+      goal: "Check north of the crossroads only if you want Lorgus and he is not on the climb.",
+      calls: [
+        { type: "boss", title: "Lorgus Jett · north", text: "One of his three recorded positions. Clear the Sea Witch and Shadowstalker first.", at: [0.582,0.201], mobs: ["Lorgus Jett"] },
+        { type: "boss", title: "Lorgus Jett · east", text: "Another recorded position, beside a Hellcaller and a Shadowstalker.", at: [0.661,0.232], mobs: ["Lorgus Jett"] }
+      ],
+      bosses: [],
+      alsoBosses: [3],
+      detour: true,
+      z: [-46,-30]
+    },
+    {
+      id: "moonshrine-climb",
+      name: "Moonshrine climb",
+      stage: 4,
+      floor: 1,
+      path: 0,
+      span: [0,8],
+      goal: "Head south from the crossroads and up around the outer ruins.",
+      calls: [
+        { type: "pull", title: "Lower Sea Witches", text: "Draw both casters down the path and out of sight.", at: [0.584,0.406], mobs: ["Blackfathom Sea Witch"] },
+        { type: "boss", title: "Lorgus Jett · climb", text: "If he is here, clear the pack beside him first. Kill him before moving on.", at: [0.531,0.483], mobs: ["Lorgus Jett"] },
+        { type: "pull", title: "Upper bend", text: "Interrupt the Hellcaller. Clear this bend before looking into the ruins.", at: [0.501,0.562], mobs: ["Fallenroot Hellcaller", "Blackfathom Sea Witch"] }
+      ],
+      bosses: [3],
+      z: [-36,-15]
+    },
+    {
+      id: "moonshrine-ruins",
+      name: "Moonshrine Ruins",
+      stage: 4,
+      floor: 1,
+      path: 0,
+      span: [8,18],
+      goal: "Enter from the west and cross the ruins through the first Twilight’s Hammer packs.",
+      calls: [
+        { type: "pull", title: "Last satyrs", text: "Take the Hellcallers at the entrance before any cultist joins.", at: [0.469,0.602], mobs: ["Fallenroot Hellcaller"] },
+        { type: "pull", title: "Loreseekers and Reavers", text: "Turn Reavers away from the party for Arcing Smash. Kill Loreseekers before Slow drags the fight out.", at: [0.506,0.651], mobs: ["Twilight Loreseeker", "Twilight Reaver"] },
+        { type: "pull", title: "North platform", text: "Stop the Acolyte’s heal. Aquamancers cast Frostbolt and summon an Aqua Guardian.", at: [0.583,0.605], mobs: ["Twilight Acolyte", "Twilight Aquamancer", "Twilight Loreseeker"] }
+      ],
+      bosses: [],
+      z: [-41,-28]
+    },
+    {
+      id: "south-temple",
+      name: "South temple halls",
+      stage: 4,
+      floor: 1,
+      path: 0,
+      span: [18,25],
+      goal: "Follow the west hall south, then turn east toward the sanctum. Collect ten Twilight Pendants as you go.",
+      calls: [
+        { type: "pull", title: "West hall", text: "Pull north into the cleared ruins. Watch for the Reaver on patrol.", at: [0.612,0.725], mobs: ["Twilight Reaver", "Twilight Acolyte"] },
+        { type: "pull", title: "South corner", text: "Several Aquamancers share this corner. Break line of sight and interrupt the Acolyte.", at: [0.61,0.815], mobs: ["Twilight Aquamancer", "Twilight Acolyte"] },
+        { type: "skip", title: "Fathom Stone", text: "This is a Horde quest objective. Pass it." }
+      ],
+      bosses: [],
+      z: [-33,-28]
+    },
+    {
+      id: "forgotten-pool",
+      name: "Forgotten Pool",
+      stage: 4,
+      floor: 2,
+      path: 0,
+      span: [0,6],
+      goal: "For Old Serra’kis, jump into the temple water and swim under the shrine to the pool beyond.",
+      calls: [
+        { type: "pull", title: "Threshfins", text: "Kill them near the way in. Surface together after each pull.", at: [0.84,0.572], mobs: ["Deep Pool Threshfin"] },
+        { type: "boss", title: "Old Serra’kis", text: "Start on full breath. Drag him upward and surface before anyone runs out.", at: [0.91,0.312], mobs: ["Old Serra'kis"] }
+      ],
+      bosses: [4],
+      detour: true,
+      z: [-55,-34]
+    },
+    {
+      id: "kelris",
+      name: "Moonshrine Sanctum",
+      stage: 5,
+      floor: 1,
+      path: 0,
+      span: [24,27],
+      goal: "Use the wall beside the entrance to clear every cultist before Kelris.",
+      calls: [
+        { type: "pull", title: "Shadowmages first", text: "Break line of sight at the doorway. Kill Shadowmages before Dominate Mind takes a player.", at: [0.69,0.795], mobs: ["Twilight Shadowmage"] },
+        { type: "pull", title: "Elementalists", text: "Take the side groups one at a time and spread the shock damage.", at: [0.727,0.78], mobs: ["Twilight Elementalist"] },
+        { type: "boss", title: "Twilight Lord Kelris", text: "Start with everyone healthy. Expect steady Mind Blasts on you and Sleep on anyone else.", at: [0.778,0.816], mobs: ["Twilight Lord Kelris"] }
+      ],
+      bosses: [5],
+      z: [-29,-20]
+    },
+    {
+      id: "braziers",
+      name: "Four braziers",
+      stage: 5,
+      floor: 1,
+      path: 0,
+      span: [26,28],
+      goal: "Light all four braziers, one wave at a time, to open the door east.",
+      calls: [
+        { type: "move", title: "One brazier at a time", text: "Agree on one person to click. Mobs arrive from both sides, so stand between them.", at: [0.7917,0.8389] },
+        { type: "pull", title: "Four different waves", text: "Expect Servants, Snapjaws, Barbed Crustaceans and a swarm of Softshells. Keep area threat ready for the swarm." }
+      ],
+      bosses: [],
+      spawns: false
+    },
+    {
+      id: "akumai",
+      name: "Aku’mai’s Lair",
+      stage: 5,
+      floor: 1,
+      path: 0,
+      span: [27,31],
+      goal: "Go through the opened door and follow the passage east to the hydra.",
+      calls: [
+        { type: "pull", title: "Passage Snapjaws", text: "Pull the turtles back in ones and twos. Ravage stuns.", at: [0.911,0.806], mobs: ["Aku'mai Snapjaw"] },
+        { type: "pull", title: "Lair Snapjaws", text: "Clear these so you have room to leave poison.", at: [1.196,0.846], mobs: ["Aku'mai Snapjaw"] },
+        { type: "boss", title: "Aku’mai", text: "Move out of each Poison Cloud. Use a defensive when Frenzied Rage speeds up his attacks.", at: [1.284,0.866], mobs: ["Aku'mai"] },
+        { type: "move", title: "Altar of the Deeps", text: "Click the altar behind him for Blessing of Blackfathom.", at: [1.3037,0.9255] }
+      ],
+      bosses: [6],
+      z: [-38,-24]
     }
   ],
   34: [

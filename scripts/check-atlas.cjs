@@ -11,7 +11,7 @@ for (const name of ['atlas-early','atlas-classic','atlas-mid','atlas-late','atla
 const sheets=[...earlySheets,...classicSheets,...midSheets,...lateSheets];
 const point=p=>Array.isArray(p) && p.length===2 && p.every(Number.isFinite);
 let totalRooms=0, totalLootItems=0;
-assert.equal(sheets.length,17);
+assert.equal(sheets.length,18);
 assert.deepEqual(Object.keys(atlasLoot).sort(),sheets.map(sheet=>sheet.slug).sort(),'one loot record per dungeon');
 for (const sheet of sheets) {
   const hall=sheet.level===16;

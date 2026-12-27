@@ -25,6 +25,36 @@ globalThis.classicSheets = [
     ]
   },
   {
+    slug: "blackfathom-deeps",
+    name: "Blackfathom Deeps",
+    level: 27,
+    optional: true,
+    zone: "Ashenvale",
+    objective: "Loop the Pool of Ask’ar, then climb through the Moonshrine to Kelris and Aku’mai. Collect the Darnassus, Auberdine and Ironforge quests before you travel.",
+    basis: "Forever encounter guides, traced dungeon route and historical NPC positions. The Alliance has no quest for Baron Aquanis, so his Horde summon is left out.",
+    stops: [
+      { place: "Drowned Sacellum", pull: "Pull the Snapclaw off the entrance path, then bring murlocs back to dry ground. Keep a stun ready while you are disarmed.", skip: "Leave crustaceans and murlocs in the deep water off the path." },
+      { place: "Pool of Ask’ar", pull: "Take Ghamoo-ra in the raised middle of the pool. Follow the west side to Lady Sarevess and clear her naga approach before pulling her.", noteLabel: "Quest", skip: "Dive on the pool’s north side for the Lorgalis Manuscript. Naga and satyrs drop the Corrupt Brain Stems." },
+      { place: "South tunnels", pull: "Retrace from Sarevess and go south. Fight naga and satyr packs in cleared tunnel. Expect stealthed Shadowstalkers beside them.", noteLabel: "Quest", skip: "Speak to Argent Guard Thaelrid for Blackfathom Villainy. Gelihast’s murloc cave is an optional dead end." },
+      { place: "Moonshrine Ruins", pull: "Check for Lorgus Jett on the climb. Pull Twilight’s Hammer packs around corners and interrupt Acolyte heals.", skip: "Pass the underwater Forgotten Pool unless someone wants Old Serra’kis." },
+      { place: "Sanctum to Aku’mai", pull: "Clear Kelris’s room from the doorway before engaging him. Light one brazier at a time and kill its wave. Go through the opened door to Aku’mai.", noteLabel: "Watch", skip: "Loot the Head of Kelris before touching a brazier. Drink between waves." }
+    ],
+    bosses: [
+      { name: "Ghamoo-ra", cue: "Reduce his armor. Face him away and reset after Trample." },
+      { name: "Lady Sarevess", cue: "Kill both adds first. Face Forked Lightning away." },
+      { name: "Gelihast · optional", cue: "Clear every murloc first. Expect Net." },
+      { name: "Lorgus Jett · position varies", cue: "Clear nearby packs, then burn him through Lightning Shield." },
+      { name: "Old Serra’kis · optional", cue: "Underwater fight. Surface before breath runs low." },
+      { name: "Twilight Lord Kelris", cue: "Clear the room. Stay healthy in case the healer is slept." },
+      { name: "Aku’mai", cue: "Leave Poison Cloud. Save a defensive for Frenzied Rage." }
+    ],
+    sources: [
+      { label: "Method’s encounters and trash", url: "https://www.method.gg/wow-forever/dungeons/blackfathom-deeps" },
+      { label: "Warcraft Tavern’s boss guide", url: "https://www.warcrafttavern.com/forever/guides/blackfathom-deeps/" },
+      { label: "Quest list and shrine buff", url: "https://space4games.com/en/games-en/wow-forever-blackfathom-deeps-quests/" }
+    ]
+  },
+  {
     slug: "gnomeregan",
     name: "Gnomeregan",
     level: 34,

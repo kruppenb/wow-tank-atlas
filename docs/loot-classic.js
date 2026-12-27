@@ -1026,6 +1026,471 @@ Object.assign(globalThis.atlasLoot ??= {}, {
       }
     ]
   },
+  "blackfathom-deeps": {
+    "sources": [
+      {
+        "label": "WoW Forever build 1.60.1 current item records",
+        "url": "https://github.com/wowsims/forever/tree/master/assets/database"
+      },
+      {
+        "label": "Method’s boss loot tables",
+        "url": "https://www.method.gg/wow-forever/dungeons/blackfathom-deeps"
+      },
+      {
+        "label": "ForeverDungeons loot records",
+        "url": "https://www.foreverdungeons.com/dungeons/blackfathom-deeps/#loot"
+      },
+      {
+        "label": "Live Forever tooltips",
+        "url": "https://wowdb.dev/"
+      }
+    ],
+    "note": "Boss drops only. Gelihast and Old Serra'kis are optional. Lorgus Jett's items come from the item records alone, because the written guides disagree on whether he drops them.",
+    "bosses": [
+      {
+        "name": "Ghamoo-ra",
+        "room": "ghamoo-ra",
+        "items": [
+          {
+            "id": 6907,
+            "name": "Tortoise Armor",
+            "quality": "rare",
+            "type": "Chest · Mail",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "208 Armor · +40 bonus armor",
+              "Equip: Spell damage received is reduced by 5."
+            ],
+            "fits": [
+              "Paladin · Protection",
+              "Warrior · Protection"
+            ],
+            "source": "https://wowdb.dev/item/6907"
+          },
+          {
+            "id": 6908,
+            "name": "Ghamoo-ra's Bind",
+            "quality": "rare",
+            "type": "Waist · Cloth",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "25 Armor",
+              "+7 Stamina",
+              "+8 Spell Power"
+            ],
+            "fits": [
+              "Mage · Arcane/Fire/Frost",
+              "Priest · Discipline/Holy/Shadow",
+              "Warlock · Affliction/Demonology/Destruction"
+            ],
+            "source": "https://wowdb.dev/item/6908"
+          },
+          {
+            "id": 273839,
+            "name": "Spiked Shell Band",
+            "quality": "rare",
+            "type": "Finger",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "+5 Stamina",
+              "Equip: When struck in combat, inflicts 2 Nature damage to the attacker."
+            ],
+            "fits": [
+              "Druid · Feral",
+              "Paladin · Protection",
+              "Warrior · Protection"
+            ],
+            "source": "https://wowdb.dev/item/273839"
+          }
+        ]
+      },
+      {
+        "name": "Lady Sarevess",
+        "room": "sarevess",
+        "items": [
+          {
+            "id": 888,
+            "name": "Naga Battle Gloves",
+            "quality": "rare",
+            "type": "Hands · Leather",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "61 Armor",
+              "+4 Strength",
+              "+4 Stamina",
+              "+15 Healing",
+              "+5 Spell Damage"
+            ],
+            "fits": [
+              "Druid · Restoration",
+              "Shaman · Restoration"
+            ],
+            "source": "https://wowdb.dev/item/888"
+          },
+          {
+            "id": 3078,
+            "name": "Naga Heartpiercer",
+            "quality": "rare",
+            "type": "Bow",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "22–42 damage · 13.3 dps",
+              "2.4 speed",
+              "Chance on hit: 42 damage. Stuns Naga for 2 sec."
+            ],
+            "fits": [
+              "Hunter · Beast Mastery/Marksmanship/Survival"
+            ],
+            "source": "https://wowdb.dev/item/3078"
+          },
+          {
+            "id": 11121,
+            "name": "Darkwater Talwar",
+            "quality": "rare",
+            "type": "Main-hand Sword",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "26–49 damage · 17.0 dps",
+              "2.2 speed",
+              "Chance on hit: 28 Shadow damage."
+            ],
+            "fits": [
+              "Paladin · Protection/Retribution",
+              "Rogue · Combat",
+              "Warrior · Fury/Protection"
+            ],
+            "source": "https://wowdb.dev/item/11121"
+          }
+        ]
+      },
+      {
+        "name": "Gelihast",
+        "room": "gelihast",
+        "items": [
+          {
+            "id": 6905,
+            "name": "Reef Axe",
+            "quality": "rare",
+            "type": "Two-hand Axe",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "59–89 damage · 22.4 dps",
+              "3.3 speed",
+              "+8 Strength",
+              "+24 Healing",
+              "+8 Spell Damage"
+            ],
+            "fits": [
+              "Paladin · Retribution",
+              "Shaman · Enhancement",
+              "Warrior · Arms"
+            ],
+            "source": "https://wowdb.dev/item/6905"
+          },
+          {
+            "id": 6906,
+            "name": "Algae Fists",
+            "quality": "rare",
+            "type": "Hands · Mail",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "132 Armor",
+              "+8 Strength",
+              "+5 Stamina",
+              "+5 Nature Resistance"
+            ],
+            "fits": [
+              "Paladin · Protection/Retribution",
+              "Warrior · Arms/Fury/Protection"
+            ],
+            "source": "https://wowdb.dev/item/6906"
+          },
+          {
+            "id": 273840,
+            "name": "Cursed Murloc Eye",
+            "quality": "rare",
+            "type": "Trinket",
+            "level": 24,
+            "ilvl": 29,
+            "details": [
+              "Equip: Spells and attacks deal 2 Shadow damage, or 4 times as much to Murlocs."
+            ],
+            "fits": [
+              "Hunter · Beast Mastery/Marksmanship/Survival",
+              "Rogue · Assassination/Combat/Subtlety",
+              "Warrior · Fury"
+            ],
+            "source": "https://wowdb.dev/item/273840"
+          }
+        ]
+      },
+      {
+        "name": "Lorgus Jett",
+        "room": "moonshrine-climb",
+        "items": [
+          {
+            "id": 273841,
+            "name": "Twilight Maul",
+            "quality": "rare",
+            "type": "Two-hand Mace",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "60–91 damage · 22.9 dps",
+              "3.3 speed",
+              "+12 Spell Power",
+              "Chance on hit: Lightning Bolt for 70 Nature damage."
+            ],
+            "fits": [
+              "Druid · Balance/Restoration",
+              "Paladin · Retribution",
+              "Shaman · Elemental/Enhancement"
+            ],
+            "source": "https://wowdb.dev/item/273841"
+          },
+          {
+            "id": 273842,
+            "name": "Treacherous Treads",
+            "quality": "rare",
+            "type": "Feet · Mail",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "145 Armor",
+              "+5 Strength",
+              "+7 Stamina",
+              "Equip: Increases all threat generated by 1%."
+            ],
+            "fits": [
+              "Paladin · Protection",
+              "Warrior · Protection"
+            ],
+            "source": "https://wowdb.dev/item/273842"
+          },
+          {
+            "id": 273843,
+            "name": "Fallenroot Longbow",
+            "quality": "rare",
+            "type": "Bow",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "21–40 damage · 13.9 dps",
+              "2.2 speed",
+              "+2 Agility",
+              "+4 Stamina"
+            ],
+            "fits": [
+              "Hunter · Beast Mastery/Marksmanship/Survival"
+            ],
+            "source": "https://wowdb.dev/item/273843"
+          }
+        ]
+      },
+      {
+        "name": "Old Serra'kis",
+        "room": "forgotten-pool",
+        "items": [
+          {
+            "id": 6901,
+            "name": "Glowing Thresher Cape",
+            "quality": "rare",
+            "type": "Back",
+            "level": 24,
+            "ilvl": 29,
+            "details": [
+              "23 Armor",
+              "+8 Spirit",
+              "+7 Healing",
+              "+3 Spell Damage"
+            ],
+            "fits": [
+              "Druid · Restoration",
+              "Paladin · Holy",
+              "Priest · Discipline/Holy",
+              "Shaman · Restoration"
+            ],
+            "source": "https://wowdb.dev/item/6901"
+          },
+          {
+            "id": 6902,
+            "name": "Bands of Serra'kis",
+            "quality": "rare",
+            "type": "Wrist · Leather",
+            "level": 22,
+            "ilvl": 27,
+            "details": [
+              "43 Armor",
+              "+6 Strength",
+              "+3 Stamina"
+            ],
+            "fits": [
+              "Druid · Feral",
+              "Rogue · Assassination/Combat/Subtlety",
+              "Shaman · Enhancement"
+            ],
+            "source": "https://wowdb.dev/item/6902"
+          },
+          {
+            "id": 6904,
+            "name": "Bite of Serra'kis",
+            "quality": "rare",
+            "type": "One-hand Dagger",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "16–30 damage · 17.7 dps",
+              "1.3 speed",
+              "+2 Nature Resistance",
+              "Chance on hit: 14 Nature damage every 3 sec for 9 sec."
+            ],
+            "fits": [
+              "Rogue · Assassination/Combat/Subtlety"
+            ],
+            "source": "https://wowdb.dev/item/6904"
+          }
+        ]
+      },
+      {
+        "name": "Twilight Lord Kelris",
+        "room": "kelris",
+        "items": [
+          {
+            "id": 1155,
+            "name": "Rod of the Sleepwalker",
+            "quality": "rare",
+            "type": "Two-hand Staff",
+            "level": 24,
+            "ilvl": 29,
+            "details": [
+              "39–60 damage · 17.7 dps",
+              "2.8 speed",
+              "+11 Spirit",
+              "+32 Spell Power",
+              "Equip: Reduces the hit chance of Sleep effects against you by 5%."
+            ],
+            "fits": [
+              "Druid · Balance/Restoration",
+              "Mage · Arcane/Fire/Frost",
+              "Priest · Discipline/Holy/Shadow",
+              "Warlock · Affliction/Demonology/Destruction"
+            ],
+            "source": "https://wowdb.dev/item/1155"
+          },
+          {
+            "id": 6903,
+            "name": "Gaze Dreamer Pants",
+            "quality": "rare",
+            "type": "Legs · Cloth",
+            "level": 23,
+            "ilvl": 28,
+            "details": [
+              "40 Armor",
+              "+9 Spirit",
+              "+12 Spell Power"
+            ],
+            "fits": [
+              "Druid · Balance/Restoration",
+              "Mage · Arcane/Fire/Frost",
+              "Priest · Discipline/Holy/Shadow",
+              "Warlock · Affliction/Demonology/Destruction"
+            ],
+            "source": "https://wowdb.dev/item/6903"
+          },
+          {
+            "id": 273846,
+            "name": "Twilight Lord Girdle",
+            "quality": "rare",
+            "type": "Waist · Mail",
+            "level": 25,
+            "ilvl": 30,
+            "details": [
+              "123 Armor",
+              "+8 Strength",
+              "+6 Block Value",
+              "+5 Shadow Resistance"
+            ],
+            "fits": [
+              "Paladin · Protection/Retribution",
+              "Warrior · Arms/Fury/Protection"
+            ],
+            "source": "https://wowdb.dev/item/273846"
+          }
+        ]
+      },
+      {
+        "name": "Aku'mai",
+        "room": "akumai",
+        "items": [
+          {
+            "id": 6909,
+            "name": "Strike of the Hydra",
+            "quality": "rare",
+            "type": "Two-hand Sword",
+            "level": 26,
+            "ilvl": 31,
+            "details": [
+              "67–102 damage · 25.6 dps",
+              "3.3 speed",
+              "Chance on hit: 42 Fire and 14 Frost damage, slows by 50% for 5 sec, reduces armor by 50, and deals 7 Nature damage every 3 sec for 12 sec."
+            ],
+            "fits": [
+              "Paladin · Retribution",
+              "Warrior · Arms"
+            ],
+            "source": "https://wowdb.dev/item/6909"
+          },
+          {
+            "id": 6910,
+            "name": "Leech Pants",
+            "quality": "rare",
+            "type": "Legs · Cloth",
+            "level": 24,
+            "ilvl": 29,
+            "details": [
+              "41 Armor",
+              "+5 Stamina",
+              "+5 Spell Power",
+              "+5 mana per 5 sec",
+              "+5 health per 5 sec"
+            ],
+            "fits": [
+              "Mage · Arcane/Fire/Frost",
+              "Priest · Discipline/Holy/Shadow",
+              "Warlock · Affliction/Demonology/Destruction"
+            ],
+            "source": "https://wowdb.dev/item/6910"
+          },
+          {
+            "id": 6911,
+            "name": "Moss Cinch",
+            "quality": "rare",
+            "type": "Waist · Leather",
+            "level": 25,
+            "ilvl": 30,
+            "details": [
+              "58 Armor",
+              "+5 Stamina",
+              "+12 Spell Damage"
+            ],
+            "fits": [
+              "Druid · Balance",
+              "Shaman · Elemental"
+            ],
+            "source": "https://wowdb.dev/item/6911"
+          }
+        ]
+      }
+    ]
+  },
   "gnomeregan": {
     "sources": [
       {
