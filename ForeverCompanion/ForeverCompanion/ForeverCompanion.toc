@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Forever Companion
+## Notes: Read-only bag, profession and gear assistant for WoW Forever
+## Version: 0.1.0
+## SavedVariablesPerCharacter: FCState, FCExport
+Market.lua
+Engine.lua
+Companion.lua

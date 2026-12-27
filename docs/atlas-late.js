@@ -2,7 +2,9 @@ globalThis.lateSheets = [
   {
     slug: "alcaz-prison",
     name: "Alcaz Prison",
-    level: 51,
+    atlasId: 51,
+    level: 53,
+    levelRange: "48–55",
     zone: "Dustwallow Marsh",
     objective: "Kill Blazeroar and keep Mason Connery’s prisoner quest available.",
     basis: "Forever launch guides and pavilion maps.",
@@ -29,7 +31,9 @@ globalThis.lateSheets = [
   {
     slug: "sunken-temple",
     name: "Sunken Temple",
-    level: 54,
+    atlasId: 54,
+    level: 56,
+    levelRange: "50–60",
     zone: "Swamp of Sorrows",
     objective: "Open Jammal’an’s barrier and finish at the Shade of Eranikus.",
     basis: "Classic five-player layout. Forever players confirm the Shade still calls surviving dragonkin.",
@@ -59,7 +63,9 @@ globalThis.lateSheets = [
   {
     slug: "blackmaw-hold",
     name: "Blackmaw Hold",
-    level: 58,
+    atlasId: 58,
+    level: 59,
+    levelRange: "55–60",
     zone: "Azshara",
     objective: "Walk to Varrox via the eastern bridge. Take quest branches before the final drop.",
     basis: "Forever launch route. All seven regular encounters are covered.",
@@ -92,7 +98,9 @@ globalThis.lateSheets = [
   {
     slug: "shapers-terrace",
     name: "Shaper’s Terrace",
+    atlasId: 60,
     level: 60,
+    levelRange: "60",
     zone: "Un’Goro Crater",
     objective: "For Nanaya, pool 15 red, 15 blue, 15 green and 15 yellow crystals. One player turns in each full stack.",
     basis: "Forever launch route through the four Archival Panels.",

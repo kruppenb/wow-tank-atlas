@@ -2,7 +2,9 @@ globalThis.midSheets = [
   {
     slug: "excavation-site-wetlands",
     name: "Excavation Site: Wetlands",
-    level: 28,
+    atlasId: 28,
+    level: 31,
+    levelRange: "26–33",
     zone: "Wetlands",
     objective: "Reach the Relic Guardian. Take the north branch only for the Highland Horror quest.",
     basis: "Forever Alliance run and encounter guide",
@@ -27,7 +29,9 @@ globalThis.midSheets = [
   {
     slug: "city-of-dalaran",
     name: "City of Dalaran",
-    level: 31,
+    atlasId: 31,
+    level: 33,
+    levelRange: "28–35",
     zone: "Silverpine Forest",
     objective: "Take the sewer key from Modera via Southshore’s An Alarming Request. Finish at the Violet Citadel.",
     basis: "Recorded Alliance clear and encounter guide",
@@ -57,7 +61,9 @@ globalThis.midSheets = [
   {
     slug: "the-drowned-city",
     name: "The Drowned City",
-    level: 38,
+    atlasId: 38,
+    level: 40,
+    levelRange: "35–42",
     zone: "Stranglethorn Vale",
     objective: "Click both Glowing Pearls to open the western barrier. Walk around the central shark pool.",
     basis: "Forever boss route and tank map",
@@ -86,7 +92,9 @@ globalThis.midSheets = [
   {
     slug: "kroldok-stronghold",
     name: "Krol’dok Stronghold",
-    level: 43,
+    atlasId: 43,
+    level: 44,
+    levelRange: "40–47",
     zone: "The Riverglades",
     objective: "Take the quarry and wolf-pen branches on the climb to Mugg. Save healer mana for Toof’s bridge.",
     basis: "Player-mapped route and Forever encounter guide",

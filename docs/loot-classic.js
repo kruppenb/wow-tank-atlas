@@ -1043,9 +1043,13 @@ Object.assign(globalThis.atlasLoot ??= {}, {
       {
         "label": "Live Forever tooltips",
         "url": "https://wowdb.dev/"
+      },
+      {
+        "label": "Polestar’s recorded player drops",
+        "url": "https://github.com/fitzforge/polestar/blob/main/data/codex/recorded.json"
       }
     ],
-    "note": "Boss drops only. Gelihast and Old Serra'kis are optional. Lorgus Jett's items come from the item records alone, because the written guides disagree on whether he drops them.",
+    "note": "Boss drops only. Gelihast and Old Serra'kis are optional. Written guides disagree on Lorgus Jett's drops, but Polestar's player recordings confirm these three.",
     "bosses": [
       {
         "name": "Ghamoo-ra",

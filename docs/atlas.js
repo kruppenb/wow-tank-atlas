@@ -35,12 +35,12 @@
   const printImages = new Map();
   let floorIndex = 0, markedPin = -1;
   for (const sheet of sheets) {
-    sheet.rooms=sheet.level===16?hallPlans:globalThis.roomRoutes?.[sheet.level];
+    sheet.rooms=sheet.atlasId===16?hallPlans:globalThis.roomRoutes?.[sheet.atlasId];
     for (const [index,stop] of sheet.stops.entries()) {
-      stop.noteLabel??=noteLabels[sheet.level]?.[index]??'Skip';
-      if (sheet.rooms && sheet.level!==16) stop.rooms=sheet.rooms.filter(r=>r.stage===index+1).map(r=>r.id);
+      stop.noteLabel??=noteLabels[sheet.atlasId]?.[index]??'Skip';
+      if (sheet.rooms && sheet.atlasId!==16) stop.rooms=sheet.rooms.filter(r=>r.stage===index+1).map(r=>r.id);
     }
-    if (sheet.level!==16) sheet.rooms?.forEach(room=>{
+    if (sheet.atlasId!==16) sheet.rooms?.forEach(room=>{
       room.bosses?.forEach(i=>{sheet.bosses[i].room=room.id;});
       room.alsoBosses?.forEach(i=>(sheet.bosses[i].alsoRooms??=[]).push(room.id));
     });
@@ -93,8 +93,8 @@
     return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+escape(floor.name)+' '+(floor.art?'full floor map':'route sketch')+'">'+image+rooms+lines+pins+highlight+'</svg>';
   }
   function fullFloorMap(sheet,index,room,mode='overview') {
-    const floor=atlasMaps[sheet.level][index];
-    if (sheet.level===16) {
+    const floor=atlasMaps[sheet.atlasId][index];
+    if (sheet.atlasId===16) {
       const entrance=hallPlans[0].walk[0];
       const pins=floor.pins.map(p=>{
         const mob=hallMobs.find(m=>m.name===p.name);
@@ -105,7 +105,7 @@
       const paths=hallPlans.flatMap(r=>[{points:r.walk,kind:r.detour?'side':'main'},...(r.branch?[{points:r.branch,kind:'side'}]:[])]);
       return mapSvg({...floor,art,paths,pins,highlight:room?.walk},mode);
     }
-    const art=atlasFloorArt[sheet.level][index];
+    const art=atlasFloorArt[sheet.atlasId][index];
     const [left,top,w,h]=art.bounds;
     const highlight=room?atlasRoomMap.pathThrough(floor,room):null;
     return mapSvg({...floor,art:{...art,extent:[[left,top],[left+w,top+h]]},highlight},mode);
@@ -116,21 +116,21 @@
     return '<div class="floor-label"><label for="'+id+'">Map floor</label><select id="'+id+'" data-floor>'+floors.map((f,i)=>'<option value="'+i+'"'+(i===floorIndex?' selected':'')+'>'+escape(f.name)+'</option>').join('')+'</select></div>';
   }
   function mapPreview(sheet) {
-    const floors = atlasMaps[sheet.level], floor = floors[floorIndex];
+    const floors = atlasMaps[sheet.atlasId], floor = floors[floorIndex];
     const marks = floor.pins.map((pin,i)=>'<span><b>'+letter(i)+'</b>'+escape(pin.name)+'</span>');
     return '<div class="map-head"><h2>'+icon('map')+'Dungeon map</h2><button type="button" class="map-open" data-open-map>'+icon('expand')+'Enlarge</button></div>'+
       floorChooser(floors,'sheet-floor')+'<button type="button" class="chart overview-chart terrain-chart" data-open-map aria-label="Enlarge '+escape(floor.name)+' map">'+fullFloorMap(sheet,floorIndex)+'</button>'+
       '<div class="floor-key">'+marks.join('')+'</div>';
   }
   function renderFullMap() {
-    const floors = atlasMaps[current.level], floor = floors[floorIndex];
+    const floors = atlasMaps[current.atlasId], floor = floors[floorIndex];
     $('#map-dialog-title').textContent = current.name;
     $('#full-map').innerHTML = floorChooser(floors,'dialog-floor')+'<div class="chart detail-chart terrain-chart">'+fullFloorMap(current,floorIndex,null,'detail')+'</div><ul class="map-key">'+floor.pins.map((p,i)=>
       '<li><button type="button" data-pin="'+i+'" aria-pressed="'+(i===markedPin)+'"><span class="key-letter">'+letter(i)+'</span>'+escape(p.name)+'</button></li>').join('')+
       '</ul><p class="map-caption">Letters mark landmarks. Dashed lines show side paths. Follow the numbered pull notes for this run’s order and skips. Positions are approximate.</p>';
   }
   function printMaps(sheet) {
-    const floors = atlasMaps[sheet.level];
+    const floors = atlasMaps[sheet.atlasId];
     const figures = floors.map(f => {
       const key = f.pins.map((pin,i) => pin.kind==='transition' ? '' : '<span><b>'+letter(i)+'</b> '+escape(pin.name)+'</span>').filter(Boolean).join(' ');
       return '<figure><div>'+mapSvg(f,'print')+'</div><figcaption><strong>'+escape(f.name)+'</strong><div class="print-map-key">'+key+'</div></figcaption></figure>';
@@ -165,8 +165,8 @@
   }
   function renderSheet(sheet, printing = false, roomId = null, showLoot = false) {
     const index = sheets.indexOf(sheet);
-    const header = '<header class="hero'+(roomId?' run-hero':'')+'">'+(printing?'':'<img class="hero-art'+(journalArt.has(sheet.level)?' journal-art':'')+'" src="assets/level-'+sheet.level+'.webp" alt="">')+
-      '<div class="hero-copy"><div class="scene-meta"><span>'+icon('shield')+'Target level '+sheet.level+'</span><span>'+icon('pin')+escape(sheet.zone)+'</span>'+
+    const header = '<header class="hero'+(roomId?' run-hero':'')+'">'+(printing?'':'<img class="hero-art'+(journalArt.has(sheet.atlasId)?' journal-art':'')+'" src="assets/level-'+sheet.atlasId+'.webp" alt="">')+
+      '<div class="hero-copy"><div class="scene-meta"><span>'+icon('shield')+(sheet.levelRange==='60'?'Level ':'Polestar best at ')+sheet.level+'</span>'+(sheet.levelRange==='60'?'':'<span>Dungeon range '+escape(sheet.levelRange)+'</span>')+'<span>'+icon('pin')+escape(sheet.zone)+'</span>'+
       (sheet.optional?'<span>Optional</span>':'')+'</div><h1>'+escape(sheet.name)+'</h1>'+(roomId?'':'<p class="objective">'+escape(sheet.objective)+'</p>')+'</div></header>';
     const route = '<section '+(printing?'':'id="pulls"')+'><div class="sect-title">'+icon('route')+'<h2>Pull route</h2><span class="count">'+sheet.stops.length+' stages</span></div>'+
       (printing?'':'<p class="route-objective">'+escape(sheet.objective)+'</p>')+'<ol class="stages">'+sheet.stops.map((s,i)=>
@@ -175,11 +175,11 @@
     const bosses = '<section class="boss-panel" '+(printing?'':'id="bosses"')+'><div class="sect-title">'+icon('boss')+'<h2>Boss cues</h2></div><ul class="boss-list">'+sheet.bosses.map(b=>bossRow(sheet,b,printing)).join('')+'</ul></section>';
     const nav = '<div class="nav-jumps"><button data-jump="pulls">'+icon('route')+'Pulls</button><button data-jump="map">'+icon('map')+'Map</button><button data-jump="bosses">'+icon('boss')+'Bosses</button></div>';
     const sources = '<details class="sources"><summary>Route notes &amp; sources</summary><p>'+escape(sheet.basis)+'</p><div class="source-links">'+
-      sheet.sources.map(s=>'<a href="'+escape(s.url)+'" target="_blank" rel="noopener noreferrer">'+escape(s.label)+'</a>').join('')+
-      '</div>'+(sheet.level===16?'<p>Room markers use <a href="https://www.foreverdungeons.com/dungeons/hall-of-thanes/">ForeverDungeons spawn records</a> from build 1.60.1.70450 on Blizzard’s dungeon floor map. Patrol markers show recorded starting positions. Walking lines and pull groups follow the <a href="https://www.youtube.com/watch?v=mcU5pPt5ex8">recorded tank run</a> and may vary with patrol timing.</p>':
-      '<p>Numbered markers locate the calls in each room. '+(recordedDungeons[sheet.level]?'Hollow dots show <a href="https://www.foreverdungeons.com/dungeons/'+recordedDungeons[sheet.level].source+'/">historical NPC positions</a> (server build 1.60.1.70450) in rooms with matching floor data. ':'')+'Patrols and pack positions may vary during a run.</p>')+
+      [...sheet.sources, {label:"Polestar dungeon journal",url:"https://github.com/fitzforge/polestar/blob/main/addon/Polestar/Dungeons/Dungeons.lua"}].map(s=>'<a href="'+escape(s.url)+'" target="_blank" rel="noopener noreferrer">'+escape(s.label)+'</a>').join('')+
+      '</div>'+(sheet.atlasId===16?'<p>Room markers use <a href="https://www.foreverdungeons.com/dungeons/hall-of-thanes/">ForeverDungeons spawn records</a> from build 1.60.1.70450 on Blizzard’s dungeon floor map. Patrol markers show recorded starting positions. Walking lines and pull groups follow the <a href="https://www.youtube.com/watch?v=mcU5pPt5ex8">recorded tank run</a> and may vary with patrol timing.</p>':
+      '<p>Numbered markers locate the calls in each room. '+(recordedDungeons[sheet.atlasId]?'Hollow dots show <a href="https://www.foreverdungeons.com/dungeons/'+recordedDungeons[sheet.atlasId].source+'/">historical NPC positions</a> (server build 1.60.1.70450) in rooms with matching floor data. ':'')+'Patrols and pack positions may vary during a run.</p>')+
       '<p>Map geometry from <a href="https://github.com/Checkov23/ForeverDungeonRoutes" target="_blank" rel="noopener noreferrer">Forever Dungeon Routes</a> (<a href="assets/routes-license.txt">MIT</a>). Artwork © Blizzard Entertainment. '+
-      (journalArt.has(sheet.level)?'<a href="https://github.com/Gethe/wow-ui-textures/tree/live/EncounterJournal">Encounter Journal</a>':'<a href="https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever">Dungeon preview</a>')+'.</p></details>';
+      (journalArt.has(sheet.atlasId)?'<a href="https://github.com/Gethe/wow-ui-textures/tree/live/EncounterJournal">Encounter Journal</a>':'<a href="https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever">Dungeon preview</a>')+'.</p></details>';
     const pager = '<nav class="pager" aria-label="Other dungeons">'+(index>0?'<a href="#'+sheets[index-1].slug+'">'+icon('prev')+escape(sheets[index-1].name)+'</a>':'')+
       (index<sheets.length-1?'<a class="next" href="#'+sheets[index+1].slug+'">'+escape(sheets[index+1].name)+icon('next')+'</a>':'')+'</nav>';
     const views = !printing ? guideNavigation(sheet,showLoot?'loot':roomId?'rooms':'sheet') : '';
@@ -239,7 +239,7 @@
     fitMap();
   }
   function loadPrintMaps(sheet) {
-    const urls=sheet.level===16?['assets/hall-floor.webp']:atlasFloorArt[sheet.level].map(f=>f.src).filter(Boolean);
+    const urls=sheet.atlasId===16?['assets/hall-floor.webp']:atlasFloorArt[sheet.atlasId].map(f=>f.src).filter(Boolean);
     return Promise.all(urls.map(src=>{
       if (!printImages.has(src)) {
         const img=new Image();

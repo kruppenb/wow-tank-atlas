@@ -2,7 +2,9 @@ globalThis.earlySheets = [
   {
     slug: "hall-of-thanes",
     name: "Hall of Thanes",
-    level: 16,
+    atlasId: 16,
+    level: 15,
+    levelRange: "13–18",
     zone: "Old Ironforge",
     objective: "Take the tomb’s right-hand stairs to the Dark Iron tunnels. Finish at Durgen in the Reliquary of Kings.",
     basis: "Forever route checked against Hearthproof’s live run and Method’s encounter guide.",
@@ -26,7 +28,9 @@ globalThis.earlySheets = [
   {
     slug: "ruins-of-lordaeron",
     name: "Ruins of Lordaeron",
-    level: 18,
+    atlasId: 18,
+    level: 22,
+    levelRange: "15–22",
     optional: true,
     zone: "Tirisfal Glades",
     objective: "Follow the streets from King’s Alley to Rath’mael. Take the two wave events only if the group wants their bosses.",
@@ -55,7 +59,9 @@ globalThis.earlySheets = [
   {
     slug: "the-deadmines",
     name: "The Deadmines",
-    level: 20,
+    atlasId: 20,
+    level: 21,
+    levelRange: "17–26",
     zone: "Westfall",
     objective: "Follow the mine to the cannon, then climb the ship to VanCleef’s cabin. Pick up gunpowder after Gilnid.",
     basis: "Forever encounter guide and recorded Moonbrook mine route.",

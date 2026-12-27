@@ -157,13 +157,13 @@
     return items.map(([kind,mark,text])=>'<span><i aria-hidden="true" class="'+kind+'-symbol">'+mark+'</i>'+text+'</span>').join('');
   }
   function spread(sheet,room,i,print=false,fullFloorMap,context) {
-    const hall=sheet.level===16;
+    const hall=sheet.atlasId===16;
     const view=hall?null:atlasRoomMap(sheet,room,print,{viewport,coord,line,travelArrows,bestBadge,escape});
     const groups=hall?groupData(room):view.groups;
     const hint=hall?(groups.some(g=>g.members.length)?'Select a mob to identify it, or a pull heading to highlight its group.':'No hostile spawns recorded inside the burial wing.'):view.hint;
     return '<div class="room-spread"><section class="battleboard"><div class="board-head"><span>Room '+number(i+1)+' / '+sheet.rooms.length+'</span><h2>'+escape(room.name)+'</h2>'+
       '</div>'+
-      (!hall && (print || atlasMaps[sheet.level].length>1 || room.schematic)?'<div class="chart-floor">'+escape(atlasMaps[sheet.level][room.floor].name)+(room.schematic?' · Approximate walking line':'')+'</div>':'')+
+      (!hall && (print || atlasMaps[sheet.atlasId].length>1 || room.schematic)?'<div class="chart-floor">'+escape(atlasMaps[sheet.atlasId][room.floor].name)+(room.schematic?' · Approximate walking line':'')+'</div>':'')+
       (print?'':'<div class="chart-tools"><div role="group" aria-label="Map view"><button data-view="room" aria-pressed="'+!showFloor+'">Room map</button><button data-view="floor" aria-pressed="'+showFloor+'">Full floor</button></div><button class="chart-zoom" type="button" aria-pressed="false">Zoom map</button></div>')+
       '<div class="room-chart"'+(!print && showFloor?' hidden':'')+'>'+(hall?diagram(room,groups,print):view.svg)+'</div><div class="legend room-legend"'+(!print && showFloor?' hidden':'')+'>'+(hall?legend(room,groups):view.legend)+'</div>'+
       (print?'':'<div class="room-chart floor-chart terrain-chart"'+(showFloor?'':' hidden')+'>'+fullFloorMap(sheet,room.floor??0,room)+'</div><div class="legend floor-legend"'+(showFloor?'':' hidden')+'><span><i class="walk-symbol">━</i>This room’s path</span><span>○ Start</span></div>')+
@@ -200,7 +200,7 @@
     const options=sheet.stops.map((stop,i)=>{
       const items=stop.rooms.map(id=>{
         const n=roomNumber(sheet,id)-1, room=rooms[n];
-        return '<option value="'+id+'"'+(n===index?' selected':'')+'>'+number(n+1)+' · '+escape(room.name)+(room.detour?(sheet.level===16?' (skip)':' (optional)'):'')+'</option>';
+        return '<option value="'+id+'"'+(n===index?' selected':'')+'>'+number(n+1)+' · '+escape(room.name)+(room.detour?(sheet.atlasId===16?' (skip)':' (optional)'):'')+'</option>';
       }).join('');
       return '<optgroup label="Stage '+(i+1)+' · '+escape(stop.place)+'">'+items+'</optgroup>';
     }).join('');
@@ -220,9 +220,9 @@
     const main=rooms.slice(index+1).find(r=>!r.detour);
     const next=sameDetour(room,rooms[index+1])?rooms[index+1]:main;
     const detours=rooms.slice(index+1,main?rooms.indexOf(main):rooms.length);
-    const links=detours.filter((r,i)=>r!==next && !sameDetour(r,detours[i-1])).map(r=>'<a href="'+href(sheet,r.id)+'">'+(sheet.level===16?'See skipped wing':'Optional detour')+' · '+escape(r.name)+'</a>').join('')+
+    const links=detours.filter((r,i)=>r!==next && !sameDetour(r,detours[i-1])).map(r=>'<a href="'+href(sheet,r.id)+'">'+(sheet.atlasId===16?'See skipped wing':'Optional detour')+' · '+escape(r.name)+'</a>').join('')+
       (next!==main && main?'<a href="'+href(sheet,main.id)+'">Rejoin main route · '+escape(main.name)+'</a>':'');
-    const watch=sheet.level===16?'<a href="https://www.youtube.com/watch?v=mcU5pPt5ex8&amp;t='+room.time+'s" target="_blank" rel="noopener noreferrer">Watch this section of the run</a>':'';
+    const watch=sheet.atlasId===16?'<a href="https://www.youtube.com/watch?v=mcU5pPt5ex8&amp;t='+room.time+'s" target="_blank" rel="noopener noreferrer">Watch this section of the run</a>':'';
     const advance=next?'<a class="advance-room" rel="next" href="'+href(sheet,next.id)+'">Next · '+escape(next.name)+' →</a>':'<a class="advance-room" data-finish-run href="#'+sheet.slug+'">Finish run →</a>';
     const context=stageContext(sheet,room,false);
     const lead=context.here?'<div class="run-goal boss-lead">'+context.cue+'</div>':'<p class="room-goal run-goal">'+escape(room.goal)+'</p>';
@@ -297,7 +297,7 @@
   }
 
   function printPages(sheet) {
-    const note=sheet.level===16?'North up. Dots are recorded spawn positions.':'Numbers identify tactical calls. A hollow dot marks a recorded NPC where historical positions are available.';
+    const note=sheet.atlasId===16?'North up. Dots are recorded spawn positions.':'Numbers identify tactical calls. A hollow dot marks a recorded NPC where historical positions are available.';
     return sheet.rooms.map((r,i)=>'<article class="room-book paper-room"><p class="paper-title">Tank Atlas &nbsp; / &nbsp; '+escape(sheet.name)+'</p>'+stageContext(sheet,r,true)+spread(sheet,r,i,true)+
       '<p class="paper-note">'+note+' Check patrols before advancing.</p></article>').join('');
   }
